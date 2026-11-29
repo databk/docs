@@ -1,0 +1,72 @@
+---
+title: Address Book
+description: Manage personal and shared address books for organizing remote devices.
+---
+
+The Address Book module provides a flexible system for organizing and managing remote device connections.
+
+## Address Book Types
+
+### Personal Address Book
+
+Each user has a personal address book for private device entries. These entries are only visible to the owner.
+
+### Shared Address Book
+
+Shared address books are accessible to multiple users based on RBAC permissions. Administrators can create shared address books and assign access to specific users or groups.
+
+## Peer Management
+
+A "peer" represents a remote device entry in the address book. Each peer contains:
+
+| Field | Description |
+|-------|-------------|
+| `id` | Unique RustDesk device ID |
+| `name` | Display name for the device |
+| `hostname` | Device hostname |
+| `platform` | Operating system |
+| `tags` | Organizational tags |
+| `alias` | User-defined alias |
+
+## Tags
+
+Tags provide a lightweight way to organize peers within an address book:
+
+- A peer can have multiple tags
+- Tags can be used for filtering and searching
+- Shared tags are visible across shared address books
+
+### Creating Tags
+
+1. Navigate to **Address Book**
+2. Select an address book
+3. Click **Manage Tags**
+4. Create new tags or rename existing ones
+
+### Filtering by Tags
+
+Use the tag filter in the address book sidebar to display only peers with specific tags. Multiple tags can be combined with AND/OR logic.
+
+## Access Rules
+
+Access rules control which peers a user can connect to:
+
+| Rule Type | Description |
+|-----------|-------------|
+| `allow` | User can connect to the peer |
+| `deny` | User cannot connect to the peer |
+| `require-approval` | Connection requires administrator approval |
+
+Access rules are evaluated in the RBAC layer and integrated with the strategy system for policy-based access control.
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/address-book/personal` | Get personal address book |
+| `GET` | `/api/address-book/shared` | Get shared address books |
+| `POST` | `/api/address-book/peer` | Add a peer |
+| `PUT` | `/api/address-book/peer/:id` | Update a peer |
+| `DELETE` | `/api/address-book/peer/:id` | Delete a peer |
+| `POST` | `/api/address-book/tag` | Create a tag |
+| `GET` | `/api/address-book/tag` | List tags |

@@ -1,0 +1,84 @@
+---
+title: Web Client
+description: Integrate the RustDesk web client for browser-based remote access.
+---
+
+The Web Client module enables browser-based remote desktop access through RustDesk Console.
+
+## Overview
+
+The web client allows users to connect to remote devices directly from their browser, without installing the RustDesk desktop application. This is particularly useful for:
+
+- Quick access from any device
+- Environments where software installation is restricted
+- Mobile device access
+- Remote support scenarios
+
+## Architecture
+
+The web client consists of:
+
+| Component | Description |
+|---------|-------------|
+| **Web Client Frontend** | Browser-based VNC/RTSP viewer |
+| **Web Client Gateway** | WebSocket proxy between browser and relay server |
+| **Console Backend** | Authentication and session management |
+
+```
+Browser → Web Client Gateway (WebSocket) → hbbr (Relay) → Remote Device
+```
+
+## Deployment
+
+### Docker Compose
+
+The web client is included in the default Docker Compose configuration:
+
+```bash
+docker compose up -d
+```
+
+The web client is accessible at `http://localhost:21114` alongside the Console web interface.
+
+### Web Client Gateway
+
+The gateway acts as a WebSocket proxy. It is deployed as a separate service:
+
+```yaml
+# docker-compose.yml
+services:
+  web-client-gateway:
+    image: rustdesk/web-client-gateway
+    ports:
+      - "21118:21118"
+    environment:
+      - CONSOLE_API_URL=http://rustdesk-console:3000
+```
+
+## Accessing the Web Client
+
+1. Log in to the Console web interface
+2. Navigate to **Devices** or **Address Book**
+3. Click the **Web Connect** icon next to a device
+4. A new browser tab opens with the remote desktop session
+
+## Security Considerations
+
+- Web client sessions use the same JWT authentication as the Console
+- All web client connections are logged in the audit system
+- Access to the web client can be controlled via RBAC permissions
+- Strategy configuration applies to web client connections (file transfer, clipboard, etc.)
+- The gateway enforces the same rate limiting as the API server
+
+## Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `WEB_CLIENT_ENABLED` | `true` | Enable or disable the web client |
+| `WEB_CLIENT_GATEWAY_URL` | — | External URL for the web client gateway |
+
+## Browser Requirements
+
+- Modern browser with WebSocket support
+- WebAssembly support (for the VNC decoder)
+- HTTPS required for clipboard and file transfer APIs (browser security restriction)

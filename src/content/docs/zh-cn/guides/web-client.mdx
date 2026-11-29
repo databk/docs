@@ -1,0 +1,84 @@
+---
+title: Web 客户端
+description: 集成 RustDesk Web 客户端，实现基于浏览器的远程访问。
+---
+
+Web 客户端模块支持通过浏览器直接进行远程桌面访问。
+
+## 概述
+
+Web 客户端允许用户直接从浏览器连接到远程设备，无需安装 RustDesk 桌面应用。这在以下场景特别有用：
+
+- 从任何设备快速访问
+- 软件安装受限的环境
+- 移动设备访问
+- 远程支持场景
+
+## 架构
+
+Web 客户端由以下组件组成：
+
+| 组件 | 描述 |
+|------|------|
+| **Web 客户端前端** | 基于浏览器的 VNC/RTSP 查看器 |
+| **Web 客户端网关** | 浏览器与中继服务器之间的 WebSocket 代理 |
+| **Console 后端** | 认证和会话管理 |
+
+```
+浏览器 → Web 客户端网关 (WebSocket) → hbbr (中继) → 远程设备
+```
+
+## 部署
+
+### Docker Compose
+
+Web 客户端包含在默认的 Docker Compose 配置中：
+
+```bash
+docker compose up -d
+```
+
+Web 客户端与 Console Web 界面一起在 `http://localhost:21114` 访问。
+
+### Web 客户端网关
+
+网关作为 WebSocket 代理运行，部署为独立服务：
+
+```yaml
+# docker-compose.yml
+services:
+  web-client-gateway:
+    image: rustdesk/web-client-gateway
+    ports:
+      - "21118:21118"
+    environment:
+      - CONSOLE_API_URL=http://rustdesk-console:3000
+```
+
+## 访问 Web 客户端
+
+1. 登录 Console Web 界面
+2. 进入 **设备** 或 **地址簿**
+3. 点击设备旁边的 **Web 连接** 图标
+4. 新浏览器标签页打开远程桌面会话
+
+## 安全注意事项
+
+- Web 客户端会话使用与 Console 相同的 JWT 认证
+- 所有 Web 客户端连接都记录在审计系统中
+- Web 客户端访问可通过 RBAC 权限控制
+- 策略配置适用于 Web 客户端连接（文件传输、剪贴板等）
+- 网关强制执行与 API 服务器相同的限流
+
+## 配置
+
+| 变量 | 默认值 | 描述 |
+|------|--------|------|
+| `WEB_CLIENT_ENABLED` | `true` | 启用或禁用 Web 客户端 |
+| `WEB_CLIENT_GATEWAY_URL` | — | Web 客户端网关的外部 URL |
+
+## 浏览器要求
+
+- 支持 WebSocket 的现代浏览器
+- 支持 WebAssembly（用于 VNC 解码器）
+- 剪贴板和文件传输 API 需要 HTTPS（浏览器安全限制）

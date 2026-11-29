@@ -1,0 +1,73 @@
+---
+title: 配置
+description: 通过环境变量和设置配置 RustDesk Console。
+---
+
+RustDesk Console 主要通过环境变量进行配置。所有配置通过项目根目录的 `.env` 文件管理。
+
+## 核心配置
+
+| 变量 | 默认值 | 描述 |
+|------|--------|------|
+| `JWT_SECRET` | — | **生产环境必填。** JWT 令牌签名密钥 |
+| `ADMIN_PASSWORD` | — | 初始管理员密码 |
+| `DB_TYPE` | `sqlite` | 数据库类型：`sqlite`、`mysql` 或 `mariadb` |
+| `DATA_DIR` | `./data` | 数据库文件和构建产物目录 |
+| `LOG_LEVEL` | `log` | 日志级别：`verbose`、`debug`、`log`、`warn`、`error`、`fatal` |
+
+## 数据库配置
+
+### SQLite（默认）
+
+无需额外配置。数据库文件存储在 `DATA_DIR` 中。
+
+### MySQL / MariaDB
+
+```env
+DB_TYPE=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=your-password
+DB_DATABASE=rustdesk_console
+```
+
+## 网络配置
+
+| 变量 | 默认值 | 描述 |
+|------|--------|------|
+| `TRUSTED_PROXY` | — | 信任的反向代理 IP，用于正确检测客户端 IP |
+| `PORT` | `3000` | 后端 API 服务器端口 |
+
+## Docker Compose Profiles
+
+| Profile | 服务 | 描述 |
+|---------|------|------|
+| `server` | `hbbs`、`hbbr` | 在 Console 旁启用 RustDesk 中继服务器 |
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+## 系统更新配置
+
+| 变量 | 默认值 | 描述 |
+|------|--------|------|
+| `SYSTEM_UPDATE_INSTALL_PATH` | `/opt/rustdesk-console` | 更新安装路径 |
+| `SYSTEM_UPDATE_SOCKET_PATH` | `/tmp/rustdesk-console-updater.sock` | 更新通信 Unix socket |
+| `SYSTEM_UPDATE_MAINTENANCE_FILE` | `/tmp/rustdesk-console-maintenance` | 维护模式标志文件 |
+
+## 限流
+
+默认限流为每 IP 每 60 秒 100 次请求。由 `DeviceThrottlerGuard` 强制执行，可在模块配置中调整。
+
+## 日志
+
+日志级别从最详细到最简略：
+
+1. `verbose` — 所有日志，包括 SQL 查询
+2. `debug` — 调试级信息
+3. `log` — 一般运行日志（默认）
+4. `warn` — 仅警告消息
+5. `error` — 仅错误消息
+6. `fatal` — 仅致命错误

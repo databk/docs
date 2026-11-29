@@ -1,0 +1,114 @@
+---
+title: Architecture
+description: Overview of RustDesk Console's module-based architecture and system design.
+---
+
+RustDesk Console is built on a modular architecture using NestJS, with 20 functional modules that cover all aspects of remote desktop management.
+
+## System Architecture
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                    Web Interface (21114)                  │
+└──────────────────────┬───────────────────────────────────┘
+                       │ HTTP / WebSocket
+┌──────────────────────▼───────────────────────────────────┐
+│                  RustDesk Console Backend                 │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │  Auth   │  │  RBAC   │  │  User   │  │ Device  │    │
+│  │ Module  │  │ Module  │  │ Module  │  │ Group   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │ Address │  │Strategy │  │  Audit  │  │Dashboard│    │
+│  │  Book   │  │ Module  │  │ Module  │  │ Module  │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │Settings │  │  Email  │  │  LDAP   │  │  OIDC   │    │
+│  │ Module  │  │ Module  │  │ Module  │  │ Module  │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │ Sysinfo │  │ Server  │  │ System  │  │  Web    │    │
+│  │ Module  │  │  Mgmt   │  │ Update  │  │ Client  │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐                               │
+│  │ Custom  │  │ Update  │                               │
+│  │ Client  │  │ Check   │                               │
+│  └─────────┘  └─────────┘                               │
+│                                                          │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │              Database Layer (TypeORM)             │   │
+│  │    SQLite / MySQL / MariaDB + Migrations          │   │
+│  └──────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────┘
+                       │
+           ┌───────────┴───────────┐
+           │                       │
+    ┌──────▼──────┐         ┌──────▼──────┐
+    │    hbbs     │         │    hbbr     │
+    │  ID Server  │         │ Relay Server│
+    └─────────────┘         └─────────────┘
+```
+
+## Module Overview
+
+| Module | Responsibility |
+|--------|---------------|
+| **auth** | JWT login, password reset, 2FA (TOTP), Passkey, OIDC SSO, LDAP |
+| **rbac** | Role-based access control, permission scoping, audit interceptor |
+| **user** | User CRUD operations |
+| **user-group** | User group management |
+| **device-group** | Device group management |
+| **heartbeat** | Device heartbeat reporting and status tracking |
+| **address-book** | Personal/shared address books, tags, peer management |
+| **strategy** | Policy assignment and priority resolution |
+| **audit** | Connection logs, file transfer logs, security alerts |
+| **dashboard** | Statistics, trends, real-time monitoring |
+| **settings** | Global configuration management |
+| **email** | Email sending with Handlebars templates |
+| **ldap** | LDAP authentication integration |
+| **oidc** | OIDC single sign-on |
+| **sysinfo** | Server system information collection |
+| **server-management** | hbbs/hbbr management, hub-and-spoke topology |
+| **system-update** | Coordinated update with backup and rollback |
+| **update-check** | Version checking and notifications |
+| **custom-client** | Custom client build management |
+| **web-client** | Web client integration |
+
+## Global Guard Chain
+
+All API requests pass through a guard chain:
+
+```
+Request → DeviceThrottlerGuard → JwtAuthGuard → RbacGuard → Controller
+```
+
+1. **DeviceThrottlerGuard** — Rate limiting (100 req/60s per IP)
+2. **JwtAuthGuard** — JWT authentication
+3. **RbacGuard** — Permission and role-based authorization
+
+## Updater Subsystem
+
+The updater is a separate subsystem with its own entry point, running as a worker process:
+
+| Component | Role |
+|-----------|------|
+| **Planner** | Determines update sequence |
+| **Worker** | Executes updates in a separate thread |
+| **Backup Manager** | Creates and manages backups |
+| **Maintenance Controller** | Manages maintenance mode |
+| **Installation Manager** | Tracks installed versions |
+
+## Database Layer
+
+The database layer provides:
+
+- **Multi-database support** — SQLite, MySQL, MariaDB
+- **Migration system** — Version-controlled schema changes
+- **SQLite write queue** — Serializes writes to avoid concurrency issues
+- **Schema diff** — Compares actual schema with entity definitions
+- **Custom TypeORM logger** — Integrated with the Console's logging system

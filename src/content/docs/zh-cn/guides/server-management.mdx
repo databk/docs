@@ -1,0 +1,73 @@
+---
+title: 服务器管理
+description: 管理 hbbs 和 hbbr 中继服务器，支持 hub-and-spoke 拓扑。
+---
+
+服务器管理模块提供管理 RustDesk 中继服务器基础设施的 API 端点。
+
+## 服务器组件
+
+RustDesk 使用两个服务器组件：
+
+| 组件 | 功能 | 默认端口 |
+|------|------|----------|
+| `hbbs` | ID 服务器 — 处理设备注册和 ID 分配 | 21115 |
+| `hbbr` | 中继服务器 — 当直连不可用时中继流量 | 21117 |
+
+## Hub-and-Spoke 拓扑
+
+对于较大规模的部署，RustDesk Console 支持 hub-and-spoke 拓扑，多个中继服务器从中央 Console 实例管理。
+
+### 架构
+
+```
+                    ┌─────────────────┐
+                    │  RustDesk Console │
+                    │  (中央 Hub)      │
+                    └────────┬────────┘
+                             │
+              ┌──────────────┼──────────────┐
+              │              │              │
+     ┌────────▼───────┐ ┌───▼────────┐ ┌──▼───────────┐
+     │  hbbs/hbbr     │ │ hbbs/hbbr  │ │ hbbs/hbbr    │
+     │  (区域 A)      │ │ (区域 B)   │ │ (区域 C)     │
+     └────────────────┘ └────────────┘ └──────────────┘
+```
+
+### 优势
+
+- **降低延迟** — 设备连接到最近的区域服务器
+- **高可用性** — 区域服务器之间的故障转移
+- **可扩展性** — 通过部署额外的 spoke 服务器增加容量
+- **集中管理** — 所有服务器从一个 Console 实例管理
+
+## 管理 API
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| `GET` | `/api/server-management/servers` | 列出所有管理的服务器 |
+| `POST` | `/api/server-management/servers` | 注册新服务器 |
+| `PUT` | `/api/server-management/servers/:id` | 更新服务器配置 |
+| `DELETE` | `/api/server-management/servers/:id` | 移除服务器 |
+| `GET` | `/api/server-management/servers/:id/status` | 获取服务器健康状态 |
+
+## Docker Compose 集成
+
+部署 Console 及内置中继服务器：
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+这会在 Console 服务旁启动 `hbbs` 和 `hbbr`。中继服务器会自动注册并由 Console 管理。
+
+## 监控
+
+Console 监控已注册服务器的：
+
+- **连通性** — 定期健康检查
+- **负载** — 连接数和带宽使用
+- **版本** — 软件版本兼容性
+- **配置漂移** — 检测未授权的配置变更
+
+当服务器不可达或表现异常时生成告警。

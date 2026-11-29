@@ -1,0 +1,72 @@
+---
+title: 安装
+description: 使用 Docker、Linux 脚本或单文件可执行应用安装 RustDesk Console。
+---
+
+RustDesk Console 提供多种安装方式，可根据您的环境和需求选择。
+
+## Docker（推荐）
+
+最快的上手方式是使用 Docker Compose：
+
+```bash
+git clone https://github.com/rustdesk/rustdesk-console.git
+cd rustdesk-console
+docker compose up -d
+```
+
+这将启动以下服务：
+
+| 服务 | 端口 | 描述 |
+|------|------|------|
+| `rustdesk-console` | 3000（内部） | 后端 API 服务器 |
+| `rustdesk-console-web` | 21114 | 前端 Web 界面 |
+| `updater` | — | 系统更新服务 |
+
+要同时启动 RustDesk 中继服务器（hbbs/hbbr），启用 server profile：
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+## Linux 安装脚本
+
+对于不使用 Docker 的原生 Linux 部署：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rustdesk/rustdesk-console/main/deployment/install-linux.sh | bash
+```
+
+或使用 Python 安装器：
+
+```bash
+python3 deployment/install_linux.py
+```
+
+## 单文件可执行应用（SEA）
+
+RustDesk Console 可以打包为单个自包含二进制文件：
+
+```bash
+pnpm install
+pnpm build
+pnpm build:sea
+```
+
+生成的可执行文件包含所有依赖，无需 Node.js 运行时。
+
+## 前置条件
+
+- **Node.js** >= 20.0.0（非 Docker 安装）
+- **Docker** 和 **Docker Compose**（Docker 部署）
+- **SQLite**（默认，无需额外安装）或 **MySQL/MariaDB**（可选）
+
+## 验证
+
+安装后，验证服务是否正常运行：
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+Web 界面访问地址：`http://localhost:21114`。

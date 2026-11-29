@@ -1,0 +1,81 @@
+---
+title: 数据库迁移
+description: 使用 TypeORM 迁移管理数据库 schema 变更。
+---
+
+RustDesk Console 使用 TypeORM 迁移来管理 SQLite、MySQL 和 MariaDB 的数据库 schema 演进。
+
+## 迁移命令
+
+| 命令 | 描述 |
+|------|------|
+| `pnpm db:migrate` | 执行待处理的迁移 |
+| `pnpm db:migrate:baseline` | 设置基线而不执行迁移 |
+| `pnpm db:migrate:show` | 显示迁移状态 |
+
+## 迁移工作原理
+
+迁移是存储在 `src/migrations/` 中的版本控制 schema 变更。每个迁移文件包含：
+
+- `up()` — 要应用的 schema 变更
+- `down()` — 要回滚的 schema 变更
+
+Console 在 `_migrations` 表中追踪已应用的迁移，确保每个迁移只执行一次。
+
+## 启动时自动迁移
+
+默认情况下，Console 在启动时自动执行待处理的迁移。这确保数据库 schema 始终是最新的。
+
+要在生产环境中禁用自动迁移（用于手动控制）：
+
+```env
+DB_AUTO_MIGRATION=false
+```
+
+## 基线迁移
+
+当连接在迁移系统之前创建的现有数据库时，使用基线命令将所有现有迁移标记为已应用而不执行它们：
+
+```bash
+pnpm db:migrate:baseline
+```
+
+这在以下情况很有用：
+
+- 从旧版 Console 迁移
+- 连接手动设置的数据库
+- 从备份恢复
+
+## Schema 差异比较
+
+Console 包含一个 schema 差异比较工具，比较当前数据库 schema 与基于实体的预期 schema：
+
+```bash
+pnpm db:schema-diff
+```
+
+帮助识别：
+
+- 缺失的列或表
+- 类型不匹配
+- 索引差异
+
+## SQLite 写队列
+
+SQLite 有单写入限制。Console 实现了写队列（`sqlite-write-queue`），序列化写操作以避免并发负载下的 `SQLITE_BUSY` 错误。
+
+## MySQL 方言处理
+
+MySQL 有特定的 SQL 方言差异。`mysql-dialect` 模块处理：
+
+- 列类型映射
+- 索引创建语法
+- 约束命名约定
+- 迁移语句适配
+
+## 最佳实践
+
+- 在生产环境中执行迁移前始终备份数据库
+- 先在暂存数据库上测试迁移
+- 监控大数据集的迁移执行时间
+- 部署前使用 `db:migrate:show` 验证迁移状态
