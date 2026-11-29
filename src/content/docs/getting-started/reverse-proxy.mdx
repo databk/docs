@@ -103,13 +103,13 @@ Self-signed certificates show security warnings in browsers. Use Let's Encrypt f
 
 When using a reverse proxy, set the trusted proxy IP in `.env` so the backend can detect the real client IP:
 
-```env
+```bash
 TRUSTED_PROXY=127.0.0.1
 ```
 
 For multiple proxies, comma-separate:
 
-```env
+```bash
 TRUSTED_PROXY=127.0.0.1,10.0.0.1
 ```
 
