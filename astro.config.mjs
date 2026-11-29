@@ -2,8 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://rustdesk.github.io',
-  base: '/docs/',
+  site: 'https://rustdesk-console-docs.pages.dev',
   integrations: [
     starlight({
       title: 'RustDesk Console',
