@@ -34,16 +34,7 @@ jobs:
         run: pnpm build
 
       - name: Deploy to Cloudflare Pages
-        id: deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=docs
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          packageManager: npm
-
-      - name: Print deployment URL
+        run: npx wrangler@4 pages deploy dist --project-name=docs
         env:
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
-        run: echo "Deployed to $DEPLOYMENT_URL"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

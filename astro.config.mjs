@@ -21,7 +21,7 @@ export default defineConfig({
         {
           label: 'GitHub',
           icon: 'github',
-          href: 'https://github.com/rustdesk/rustdesk-console',
+          href: 'https://github.com/databk/rustdesk-console',
         },
       ],
       sidebar: [
