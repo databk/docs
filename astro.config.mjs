@@ -5,6 +5,9 @@ export default defineConfig({
   site: 'https://docs.databk.top',
   integrations: [
     starlight({
+      logo: {
+        src: './src/assets/logo.svg',
+      },
       title: 'RustDesk Console',
       defaultLocale: 'root',
       locales: {
