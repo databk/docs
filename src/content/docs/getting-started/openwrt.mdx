@@ -1,0 +1,83 @@
+---
+title: OpenWrt Deployment
+description: Deploy RustDesk Console on OpenWrt routers
+---
+
+## Prerequisites
+
+- OpenWrt device (router, soft router, etc.)
+- At least 512MB RAM (1GB+ recommended)
+- Sufficient storage (at least 200MB)
+- LuCI interface installed
+
+## Resource Limitations
+
+OpenWrt devices typically have limited resources:
+
+- **Memory** — Console uses about 150-300MB at runtime
+- **Storage** — Package is about 80MB; database grows over time
+- **CPU** — Low-end routers (e.g., MT7621) may be slow
+- **Feature limits** — Custom client builder and Web Client may not work on low-end devices
+
+## Installation
+
+### Via LuCI (Recommended)
+
+1. Add the RustDesk Console package source in LuCI's Package Manager
+2. Search for and install `luci-app-rustdesk-console`
+3. After installation, find RustDesk Console in the LuCI menu
+
+### Manual .ipk Install
+
+```bash
+# Download the .ipk package (get the right architecture from GitHub Releases)
+opkg update
+opkg install rustdesk-console_*.ipk
+```
+
+## UCI Configuration
+
+```bash
+# Configure database type
+uci set rustdesk.console.db_type='sqlite'
+uci set rustdesk.console.data_dir='/mnt/sda1/rustdesk-data'
+uci set rustdesk.console.jwt_secret='your-jwt-secret'
+uci set rustdesk.console.admin_password='your-admin-password'
+uci commit rustdesk
+```
+
+## Service Management
+
+```bash
+# Start
+/etc/init.d/rustdesk-console start
+
+# Stop
+/etc/init.d/rustdesk-console stop
+
+# Enable on boot
+/etc/init.d/rustdesk-console enable
+
+# Check status
+/etc/init.d/rustdesk-console status
+```
+
+## Optimization Tips
+
+- **Data directory** — Mount to external USB storage or SD card to avoid wearing out flash
+- **Log level** — Set to `warn` or `error` to reduce log writes
+- **Database** — Consider external MySQL for large device counts
+- **Swap** — Add swap partition if memory is insufficient
+
+## LuCI Integration
+
+After installing `luci-app-rustdesk-console`, a Console shortcut appears in the LuCI menu. Click it to jump to the Console web interface.
+
+:::caution[HTTPS Note]
+The default LuCI link points to HTTP. For LAN use, consider configuring HTTPS to protect login credentials. See [Reverse Proxy & HTTPS](/getting-started/reverse-proxy/).
+:::
+
+## Next Steps
+
+- [First Login & Setup →](/getting-started/first-setup/)
+- [Reverse Proxy & HTTPS →](/getting-started/reverse-proxy/)

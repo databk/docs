@@ -1,0 +1,82 @@
+---
+title: Device Offline
+description: Diagnose device online status issues
+---
+
+## How Online Status Works
+
+Devices maintain online status via heartbeat:
+- Device sends heartbeat every 15 seconds to Console
+- Heartbeat within 60 seconds → "Online"
+- No heartbeat for 60+ seconds → "Offline"
+
+## Diagnostic Steps
+
+### 1. Verify RustDesk Client is Running
+
+- Windows: Check system tray for RustDesk icon
+- Linux: Check process `ps aux | grep rustdesk`
+- macOS: Check menu bar for RustDesk icon
+
+### 2. Verify Device Can Reach hbbs
+
+- Check ID Server address in RustDesk client settings
+- Confirm device network can access hbbs ports (21115/21116)
+
+### 3. Verify hbbs Service is Running
+
+```bash
+# Docker
+docker compose logs hbbs
+
+# Check hbbs ports
+netstat -tlnp | grep 21115
+```
+
+### 4. HTTPS Reverse Proxy Issues
+
+**Most common cause of all-offline** ([Issue #482](https://github.com/databk/rustdesk-console/issues/482)).
+
+After adding HTTPS proxy to port 21114, all devices may show offline because:
+- hbbs WebSocket (ports 21118/21119) isn't properly proxied in Nginx
+- RustDesk client's hbbs connection is disrupted by HTTPS proxy
+
+**Solutions**:
+
+Option A: Let RustDesk clients connect directly to hbbs, not through reverse proxy
+- hbbs uses separate ports, not through Nginx
+- Client config: ID Server = hbbs address directly
+
+Option B: Properly proxy all hbbs ports in Nginx
+- Including 21115 (TCP), 21116 (TCP+UDP), 21118 (TCP), 21119 (TCP)
+
+### 5. Check Backend Logs
+
+```bash
+# Docker
+docker compose logs -f rustdesk-console | grep -i heartbeat
+
+# Linux
+journalctl -u rustdesk-console -f | grep -i heartbeat
+```
+
+If heartbeat logs appear, data is reaching the backend — may be a processing issue.
+If no heartbeat logs at all, the device isn't connecting to Console.
+
+### 6. Check Database Writes
+
+If heartbeat logs are normal but devices still show offline, database write issues:
+
+- SQLite: Check database file write permissions
+- MySQL: Check database connection
+
+See [Issue #507](https://github.com/databk/rustdesk-console/issues/507) — SQLite transaction freeze preventing heartbeat writes.
+
+### 7. Device Clone Causing Heartbeat Confusion
+
+If multiple cloned devices share the same UUID, their heartbeats overwrite each other. Enable `DEVICE_CLONE_ISOLATION=true`. See [Device Clone Isolation](/admin-guide/device-clone-isolation/).
+
+## Next Steps
+
+- [Device Management →](/user-guide/devices/) — Device management features
+- [FAQ →](/troubleshooting/faq/) — Other common issues

@@ -1,0 +1,67 @@
+---
+title: Database Migrations
+description: TypeORM database migration mechanism and operations guide
+---
+
+## Migration Mechanism
+
+RustDesk Console uses TypeORM's migration system to manage database schema changes:
+
+- Each migration has `up` (execute) and `down` (rollback) methods
+- Executed migrations are recorded in the `_migrations` table
+- On startup, unrun migrations are automatically executed
+
+## Auto Migration
+
+By default, Console automatically runs all pending migrations on startup. No manual action needed.
+
+## Manual Migration
+
+If you need to manually run migrations (e.g., troubleshooting):
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --migrate
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --migrate
+```
+
+## Baseline Migration
+
+When upgrading from an old version where the database schema doesn't match the current version:
+
+1. Baseline migration marks the current database state as a baseline for a specific version
+2. Subsequent migrations execute from the baseline forward
+
+## Schema Diff Tool
+
+Console provides a Schema Diff tool to compare actual database schema with entity definitions:
+
+- Detect missing tables, columns, indexes
+- Detect extra tables, columns, indexes
+- Generate fix SQL
+
+## SQLite Write Queue
+
+SQLite uses a single-writer model. Console serializes writes through a write queue to avoid concurrency issues.
+
+:::warning
+The SQLite write queue can become a bottleneck under high concurrency. For >50 devices, consider migrating to MySQL.
+:::
+
+## MySQL Dialect Handling
+
+MySQL and MariaDB have different SQL dialects. Console automatically handles these differences in migrations:
+
+- String length limits
+- Index naming rules
+- Foreign key constraint behavior
+
+## Best Practices
+
+1. **Backup before upgrade** — Always back up the database before version upgrades
+2. **Don't manually modify schema** — All schema changes must go through migrations
+3. **Check migration logs** — After upgrade, check for failed migration records
+4. **Version jumps** — When upgrading across multiple versions, ensure all intermediate migrations can execute successfully

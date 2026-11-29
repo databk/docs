@@ -1,0 +1,92 @@
+---
+title: Web Client Issues
+description: Diagnose Web Client connection and functionality problems
+---
+
+## Web Client Won't Connect
+
+### Step 1: Verify HTTPS
+
+Web Client requires HTTPS. Open browser DevTools (F12) and check for mixed content or security errors.
+
+- HTTP access → Configure HTTPS, see [Reverse Proxy & HTTPS](/getting-started/reverse-proxy/)
+- Certificate errors → Use valid SSL certificate (Let's Encrypt recommended)
+
+### Step 2: Verify Web Client is Enabled
+
+Admin checks in **System Settings → Web Client**:
+- "Enable Web Client" toggle is on
+- Allowed origins include your domain
+
+### Step 3: Verify WebSocket Proxy
+
+If using Nginx reverse proxy, WebSocket upgrade must be configured:
+
+```nginx
+location /api/web-client/socket {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 86400;
+}
+```
+
+Missing this config is the most common cause of Web Client connection failure.
+
+### Step 4: Verify Server Configuration
+
+In **System Settings → Web Client** check:
+- ID Server URL format is `wss://` (not `ws://`)
+- Relay Server URL format is `wss://`
+- Server public key is correct (base64-encoded 32 bytes)
+
+### Step 5: Check Browser Compatibility
+
+- Chrome/Edge 90+
+- Firefox 90+
+- Safari 15+
+
+### Step 6: Check Browser Console
+
+Open F12 → Console tab, look for errors:
+- `WebSocket connection failed` → Proxy config issue
+- `Origin not allowed` → Allowed origins config issue
+- `ICE connection failed` → WebRTC/STUN/TURN config issue
+
+## Web Client Android "Unsupported Protocol Message"
+
+**Symptom**: Error "unsupported protocol message" when controlling Android device
+
+**Cause**: Android RustDesk client protocol version incompatible with Web Client
+
+**Fix**: Update Android RustDesk client to latest. See [Issue #468](https://github.com/databk/rustdesk-console/issues/468).
+
+## Web Client File Transfer Unavailable
+
+**Cause**: Missing `web_client.file_transfer` permission
+
+**Fix**: Admin adds `web_client.file_transfer` permission to relevant user roles.
+
+## Web Client Laggy Display
+
+| Cause | Fix |
+|-------|-----|
+| Low bandwidth | Lower quality mode |
+| WebRTC P2P failure | Configure STUN/TURN servers |
+| Server overloaded | Check server CPU/memory |
+| Browser performance | Close other tabs, lower resolution |
+
+## Old Encryption Warning
+
+**Symptom**: Security warning about old encryption on connect
+
+**Cause**: Remote device uses old key exchange protocol
+
+**Fix**: Update remote device's RustDesk client to latest
+
+## Next Steps
+
+- [Reverse Proxy & HTTPS →](/getting-started/reverse-proxy/) — Configure HTTPS
+- [FAQ →](/troubleshooting/faq/) — Other common issues

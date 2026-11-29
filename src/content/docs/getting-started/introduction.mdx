@@ -1,0 +1,108 @@
+---
+title: What is RustDesk Console?
+description: Learn about RustDesk Console's purpose, features, and use cases
+---
+
+## In One Sentence
+
+RustDesk Console is the management dashboard for RustDesk remote desktop, helping you centrally manage devices, control access, and track activity.
+
+## What Problem Does It Solve?
+
+If you only use the RustDesk client for remote connections, you'll run into these issues:
+
+- **Scattered devices** — Each remote device's ID needs to be manually recorded; lose it and you can't connect
+- **No permission management** — Anyone can connect to any device, with no way to limit operations
+- **No activity tracking** — You don't know who connected to which device and when
+- **Tedious client management** — You need to install and configure RustDesk on each device individually
+
+RustDesk Console brings all of these into a single web management interface.
+
+## Key Features in Detail
+
+### Device Management
+
+All devices with RustDesk client installed and connected to your server automatically appear in the device list. You can see:
+
+- Online/offline status
+- OS, CPU, memory, and other hardware info
+- RustDesk version
+- Device owner and group
+
+You can enable/disable devices, group them, and add notes.
+
+### Address Book
+
+The address book is like your "contacts list" — save frequently used remote devices so you don't have to type IDs every time.
+
+- **Personal address book** — Your private contacts list
+- **Shared address book** — Admin-created, shareable with teams
+- **Tag system** — Tag contacts (e.g., "Office", "Clients", "Servers") for quick filtering
+
+### Web Client (Browser Remote Desktop)
+
+Control remote devices directly in your browser without installing the RustDesk client. Ideal for:
+
+- Quick remote assistance
+- Computers where you can't install software
+- Quick device status checks
+
+Supports remote display, file transfer, clipboard sync, and audio.
+
+### Strategy Configuration
+
+Strategies are security rules that control what's allowed during remote connections:
+
+- File transfer allowed?
+- Clipboard sync allowed?
+- Audio allowed?
+- Remote restart/shutdown allowed?
+- Max concurrent connections
+
+Strategies can be assigned to individual devices, user groups, or users. Priority: device > group > user.
+
+### Roles & Permissions (RBAC)
+
+Not all users need access to all features. With the role and permission system, you can:
+
+- Create different roles (e.g., "Operator", "Viewer")
+- Assign different permissions to each role
+- Assign roles to users to control what they can do
+
+Built-in roles: Super Admin, Operator, Viewer. You can also create custom roles.
+
+### Audit Logs
+
+All remote connections and operations are recorded for later review:
+
+- **Connection logs** — Who connected to which device, when, and for how long
+- **File transfer logs** — Which files were transferred, upload or download
+- **Security alerts** — Abnormal login attempts, IP whitelist violations
+- **Console operation logs** — What admins did in Console
+
+### Server Management
+
+If you run hbbs (ID server) and hbbr (relay server), you can manage them directly in Console:
+
+- View server status and load
+- View active session list
+- Manage ban rules (ban specific IPs or device IDs)
+- View and modify server configuration
+- View server logs
+
+### Custom Client Builder
+
+Generate RustDesk client installers with your own branding and preset configuration. Users install and automatically connect to your server without manual setup.
+
+### Dashboard
+
+At-a-glance statistics:
+
+- User count, device count, today's connections, today's file transfers
+- System resource usage (CPU, memory, disk)
+- Connection trends, new user trends, alert trends
+
+## Next Steps
+
+- [Choose Deployment Method →](/getting-started/choose-deployment/) — Start installing
+- [Docker Deployment →](/getting-started/docker/) — Fastest way to get started

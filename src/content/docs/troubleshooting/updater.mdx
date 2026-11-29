@@ -1,0 +1,77 @@
+---
+title: Updater Errors
+description: Diagnose system updater problems
+---
+
+## Updater Container Keeps Restarting
+
+**Symptom**: `rustdesk-console-updater-1` container continuously restarts with errors.
+
+### "Updater registration unavailable: verify the standard deployment and official release manifests"
+
+**Cause**: Updater can't register with Console, usually in non-standard deployment environments.
+
+**Diagnosis**:
+1. Confirm using official Docker images (`databk/rustdesk-console:latest`)
+2. Confirm version manifest service is accessible
+3. Special environments like Synology NAS may have compatibility issues ([Issue #481](https://github.com/databk/rustdesk-console/issues/481))
+
+**Workaround**: If you don't need auto-update, comment out the updater service in `docker-compose.yml`:
+
+```yaml
+# updater:
+#   image: databk/rustdesk-console:latest
+#   ...
+```
+
+### Updater Container Exits Immediately
+
+**Diagnosis**:
+1. View full logs: `docker compose logs updater`
+2. Confirm socket path is correct (`SYSTEM_UPDATE_SOCKET_PATH`)
+3. Confirm Console backend is running
+
+## Update Fails
+
+### Update Process Stuck
+
+**Diagnosis**:
+1. Check update task status on the system update page
+2. Check backend logs for update-related records
+3. Check if maintenance mode flag file exists: `/tmp/rustdesk-console-maintenance`
+4. If stuck in maintenance mode, manually clear the flag file and restart
+
+### Container Keeps Restarting After Update
+
+**Diagnosis**:
+1. Check container logs: `docker compose logs rustdesk-console`
+2. Possible new version incompatibility with existing data
+3. Try rolling back to previous version
+
+**Manual rollback**:
+```bash
+# 1. Stop services
+docker compose down
+
+# 2. Modify docker-compose.yml to use previous version
+# Change image: databk/rustdesk-console:latest to image: databk/rustdesk-console:1.10.0
+
+# 3. Restore backup data (if available)
+cp /backup/data/* ./data/
+
+# 4. Restart
+docker compose up -d
+```
+
+## Updater Not Working But Not Needed
+
+If you don't plan to use auto-update, you can safely disable the updater:
+
+1. Comment out or remove the updater service in `docker-compose.yml`
+2. Run `docker compose up -d`
+3. Console's other features are unaffected
+
+## Next Steps
+
+- [System Update →](/admin-guide/system-update/) — Update feature documentation
+- [Recovery Tools →](/troubleshooting/recovery/) — System recovery methods

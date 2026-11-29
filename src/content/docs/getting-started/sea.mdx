@@ -1,0 +1,102 @@
+---
+title: Single Executable (SEA)
+description: Package RustDesk Console as a single executable file
+---
+
+## What is SEA?
+
+SEA (Single Executable Application) is Node.js's single-file packaging technology. It bundles all of RustDesk Console's code and dependencies into a standalone executable that runs without Node.js installed.
+
+## Use Cases
+
+- Running on machines without Node.js
+- Creating minimal Docker images
+- Distributing a single binary to users
+
+## Supported Architectures
+
+| Architecture | Description |
+|-------------|-------------|
+| x86_64 | 64-bit Intel/AMD (mainstream servers and desktops) |
+| aarch64 | 64-bit ARM (Raspberry Pi 4, Apple Silicon) |
+| armv7l | 32-bit ARM (older Raspberry Pi, embedded devices) |
+| mipsel | MIPS little-endian (some routers) |
+
+## Build Steps
+
+### 1. Prepare Build Environment
+
+```bash
+git clone https://github.com/databk/rustdesk-console.git
+cd rustdesk-console
+pnpm install
+```
+
+### 2. Build the Project
+
+```bash
+pnpm build
+```
+
+### 3. Package SEA
+
+```bash
+pnpm build:sea
+```
+
+The executable is generated in the `dist/` directory.
+
+## Running
+
+```bash
+# Normal run
+./rustdesk-console
+
+# Run database migrations
+./rustdesk-console --migrate
+
+# Self-test mode
+./rustdesk-console --self-test
+
+# Updater mode
+./rustdesk-console --updater
+```
+
+## Configuration
+
+In SEA mode, configuration is read in this priority order:
+
+1. Command-line arguments
+2. Environment variables
+&. `.env` file in the current directory
+4. `.env` file in the executable's directory
+
+## Advantages & Limitations
+
+**Advantages:**
+- No Node.js runtime needed
+- Single-file distribution, simple deployment
+- Fast startup
+
+**Limitations:**
+- Build process requires Node.js
+- No runtime dynamic module loading
+- Large file size (~80-100MB)
+
+## Docker + SEA Minimal Image
+
+```dockerfile
+FROM debian:bookworm-slim
+COPY rustdesk-console /app/rustdesk-console
+COPY .Dockerfile.env /app/.env
+WORKDIR /app
+EXPOSE 3000
+CMD ["./rustdesk-console"]
+```
+
+Image size can be kept around 120MB.
+
+## Next Steps
+
+- [First Login & Setup →](/getting-started/first-setup/)
+- [Reverse Proxy & HTTPS →](/getting-started/reverse-proxy/)

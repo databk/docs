@@ -1,0 +1,102 @@
+---
+title: Roles & Permissions
+description: Understand the RBAC permission system and manage roles
+---
+
+## Permission System Overview
+
+RustDesk Console uses RBAC (Role-Based Access Control). The core logic:
+
+**User → Role → Permission**
+
+- Assign roles to users
+- Roles contain a set of permissions
+- Users gain permissions through roles
+
+## Built-in Roles
+
+| Role | Description | Who Can Modify |
+|------|-------------|----------------|
+| Super Admin | Has all permissions, can manage everything | Cannot edit or delete |
+| Operator | Has most management permissions, but can't manage roles | Cannot edit or delete |
+| Viewer | Read-only access | Cannot edit or delete |
+
+## Create Custom Roles
+
+Only Super Admin can create roles (`roles.create/edit/delete` are system permissions):
+
+1. Click "Role Management" in the left menu
+2. Click "Create Role"
+3. Enter role name and notes
+4. Check needed permissions in the permission tree
+5. Optional: enable "Protected Account" toggle
+6. Save
+
+### Permission Tree
+
+Permissions are grouped by module. Checking a permission automatically adds its dependencies. For example, checking "Create Users" auto-checks "View Users".
+
+### Protected Accounts
+
+When enabled, users assigned to this role are protected — other admins (non-super-admin) can't enable/disable, delete, or modify these users.
+
+### Role Presets
+
+Use preset templates to quickly select a common set of permissions when creating roles.
+
+## Assignable Permissions
+
+| Module | Permission | Description |
+|--------|-----------|-------------|
+| Dashboard | dashboard.view | View dashboard |
+| Devices | devices.view | View device list |
+| | devices.edit | Edit device info |
+| | devices.status | Enable/disable devices |
+| | devices.delete | Delete devices |
+| | devices.disconnect | Disconnect device sessions |
+| Users | users.view | View user list |
+| | users.create | Create users |
+| | users.edit | Edit users |
+| | users.status | Enable/disable users |
+| | users.delete | Delete users |
+| | users.security | Modify user security settings |
+| | users.force_logout | Force user logout |
+| User Groups | user_groups.view | View user groups |
+| | user_groups.create | Create user groups |
+| Address Books | address_books.view | View shared address book access |
+| | address_books.edit | Edit shared address books |
+| | address_books.share | Share address books |
+| Strategies | strategies.view | View strategies |
+| | strategies.create | Create strategies |
+| | strategies.edit | Edit strategies |
+| | strategies.delete | Delete strategies |
+| | strategies.assign | Assign strategies |
+| Audit | audit.view | View audit logs |
+| Roles | roles.view | View roles |
+| | roles.assign | Assign roles |
+| Servers | servers.view | View servers |
+| | servers.control | Control servers |
+| | servers.config | Configure servers |
+| | servers.disconnect | Disconnect sessions |
+| | servers.ban | Manage ban rules |
+| Web Client | web_client.connect | Use Web Client |
+| | web_client.file_transfer | Web Client file transfer |
+
+## Permission Scope
+
+Some permissions support device group scope, limiting permissions to specific device groups:
+
+- `devices.view` — Can be limited to only see devices in a specific group
+- `web_client.connect` — Can be limited to only connect to devices in a specific group
+
+## Assign Roles to Users
+
+1. Find the target user in User Management
+2. Click "Assign Role"
+3. Select the role
+4. Optional: set device group scope
+
+## Next Steps
+
+- [User Management →](/admin-guide/users/) — Create and manage users
+- [Groups →](/admin-guide/groups/) — Group management

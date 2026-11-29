@@ -1,0 +1,82 @@
+---
+title: Server Management
+description: Manage hbbs and hbbr server nodes from Console
+---
+
+## What is Server Management?
+
+If you run hbbs (ID server) and hbbr (relay server), you can manage them directly in Console without SSH-ing into servers. Requires `servers.view` permission.
+
+## View Server Status
+
+1. Click "Server Management" in the left menu
+2. The overview page shows all server nodes
+
+Each node card displays:
+- Service type (hbbs or hbbr)
+- Node name
+- Version
+- Uptime
+- Current session count
+- Status label (running/stopped)
+
+## Manage Sessions
+
+1. Click the "Sessions" tab
+2. View all active relay sessions
+3. Filter by relay server
+4. Disconnect specific sessions (requires `servers.disconnect` permission)
+
+## View Logs
+
+1. Click the "Logs" tab
+2. Select a service instance
+3. View service runtime logs
+
+## Configure Server
+
+Requires `servers.config` permission:
+
+1. Click the "Configuration" tab
+2. View and modify service configuration parameters
+3. After saving, restart or apply config for changes to take effect
+
+## Ban Management
+
+Requires `servers.ban` permission:
+
+1. Click the "Ban" tab
+2. Manage device ID and IP ban lists
+3. Add ban rules: ban specific IPs or device IDs
+4. Remove ban rules
+
+## Network Settings
+
+Configure TCP congestion control and other network parameters to optimize transfer performance.
+
+## Service Control
+
+Requires `servers.control` permission:
+
+- Restart hbbs or hbbr services
+- Apply new configuration
+
+## Configure Server Management Connection
+
+Admins configure in **System Settings → Server Management Connection**:
+
+| Setting | Description |
+|---------|-------------|
+| Management API URL | hbbs management API HTTP(S) origin |
+| Management Token | Shared secret (at least 32 characters) |
+| Node ID | Console node identifier |
+| Node Name | Console node display name |
+
+:::warning
+The management token must match the token configured on hbbs/hbbr, otherwise the connection will fail.
+:::
+
+## Next Steps
+
+- [System Settings →](/admin-guide/system-settings/) — Configure server management connection
+- [Troubleshooting →](/troubleshooting/faq/) — Server-related issues

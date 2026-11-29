@@ -1,0 +1,67 @@
+---
+title: Strategy Configuration
+description: Control what operations are allowed during remote connections
+---
+
+## What is a Strategy?
+
+A strategy is a set of security rules that control what's allowed during remote connections. For example: whether file transfer is allowed, whether clipboard sync is enabled, whether remote restart is permitted.
+
+Strategies can be assigned to three targets, with priority from high to low:
+
+1. **Device-level strategy** — Bound directly to a single device, highest priority
+2. **Device group-level strategy** — Bound to a device group, inherited by group members
+3. **User-level strategy** — Bound to a user, applies to connections initiated by that user
+
+If multiple levels exist, higher priority overrides lower.
+
+## Configurable Strategy Options
+
+| Category | Option | Description |
+|----------|--------|-------------|
+| Connection & Access | Access mode | Custom/Full control/View only |
+| | Enable keyboard | Allow keyboard input |
+| | Enable clipboard | Allow clipboard sync |
+| | Enable file transfer | Allow file transfer |
+| | Enable camera | Allow camera access |
+| | Enable terminal | Allow terminal access |
+| | Enable remote printer | Allow remote printing |
+| | Enable tunnel | Allow port tunneling |
+| | Enable remote restart | Allow remote restart/shutdown |
+| | Auto-disconnect timeout | Idle timeout before auto-disconnect |
+| Security & Auth | Auth settings | Security authentication config |
+| Display | Display options | Display configuration |
+| Audio/Video & Codec | Codec selection | Audio/video codec config |
+| File & Clipboard | File/clipboard permissions | Detailed permission control |
+| Network | Network parameters | Network connection config |
+| General | General client options | Other general settings |
+| Floating Window | Floating window behavior | Floating window display control |
+| Privacy & Recording | Recording permissions | Allow session recording |
+| Advanced | Advanced config | Advanced feature toggles |
+
+## Create a Strategy
+
+1. Click "Strategy" in the left menu (requires `strategies.create` permission)
+2. Click "Create Strategy"
+3. Enter name and notes
+4. Configure options in the dialog, browsing by category
+5. Save
+
+## Assign a Strategy
+
+1. Find the target strategy in the list
+2. Click "Assign" (requires `strategies.assign` permission)
+3. Select assignment target: Device, Device Group, or User
+4. Confirm
+
+## Verify Strategy Effects
+
+After assignment, the relevant RustDesk clients automatically receive the new strategy on their next heartbeat. Verify by:
+
+- Checking the device's bound strategy in Device Management
+- Reviewing strategy-related operations in audit logs
+
+## Next Steps
+
+- [Device Management →](/user-guide/devices/) — View device list
+- [Roles & Permissions →](/admin-guide/rbac/) — Control who can manage strategies

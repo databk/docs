@@ -1,0 +1,75 @@
+---
+title: Deployment Topology
+description: Hub-and-spoke topology and multi-node deployment architecture
+---
+
+## Hub-and-Spoke Topology
+
+RustDesk Console supports hub-and-spoke deployment topology:
+
+```
+                    ┌──────────────┐
+                    │   Console    │
+                    │ (Central)    │
+                    └──────┬───────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       ┌──────▼──────┐ ┌──▼──────┐ ┌──▼──────┐
+       │   hbbs      │ │  hbbs   │ │  hbbs   │
+       │ (Region A)  │ │(Region B)│ │(Region C)│
+       └──────┬──────┘ └──┬──────┘ └──┬──────┘
+              │            │            │
+       ┌──────▼──────┐ ┌──▼──────┐ ┌──▼──────┐
+       │   hbbr      │ │  hbbr   │ │  hbbr   │
+       │ (Region A)  │ │(Region B)│ │(Region C)│
+       └─────────────┘ └─────────┘ └─────────┘
+```
+
+- **Console (Central)** — Manages all regional server nodes
+- **hbbs (ID Server)** — One per region, handles device registration and connection addressing
+- **hbbr (Relay Server)** — One per region, relays remote desktop data streams
+
+## Single Node Deployment
+
+Simplest deployment, all services on one machine:
+
+```
+Console + hbbs + hbbr → Same server
+```
+
+Suitable for: small deployments, personal use, testing.
+
+## Multi-Node Deployment
+
+Console manages hbbs/hbbr across multiple regions:
+
+1. Configure management API in Console's **System Settings → Server Management Connection**
+2. Each region's hbbs/hbbr configures the same management token
+3. Console automatically discovers and manages all nodes
+
+Suitable for: cross-region deployments, large-scale device management, high availability.
+
+## Docker Compose Integration
+
+Use `COMPOSE_PROFILES=server` to launch hbbs/hbbr alongside Console:
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+If hbbs/hbbr are deployed on other machines, don't enable the server profile — just configure the server management connection in Console.
+
+## Port Reference
+
+| Service | Port | Protocol | Purpose |
+|---------|------|----------|---------|
+| Console Frontend | 21114 | TCP | Web UI |
+| Console Backend | 3000 | TCP | API service (internal) |
+| hbbs | 21115 | TCP | NAT type test |
+| hbbs | 21116 | TCP+UDP | ID registration/heartbeat |
+| hbbs | 21118 | TCP | WebSocket (Web Client) |
+| hbbs | 21119 | TCP | WebSocket (relay control) |
+| hbbs | 21120 | TCP | Management API |
+| hbbr | 21117 | TCP | Relay data stream |
+| hbbr | 21119 | TCP | WebSocket (relay control) |

@@ -1,0 +1,120 @@
+---
+title: FAQ
+description: Frequently asked questions about RustDesk Console
+---
+
+## Installation & Deployment
+
+### Q: Can't access the web interface after Docker deployment
+
+**A:** Check:
+1. Containers running: `docker compose ps`
+2. Port 21114 mapped: `docker compose logs rustdesk-console-web`
+3. Firewall not blocking port 21114
+4. If using reverse proxy, check Nginx config
+
+### Q: How to migrate from SQLite to MySQL
+
+**A:** Modify `.env` database config:
+```env
+DB_TYPE=mysql
+DB_HOST=your-mysql-host
+DB_PORT=3306
+DB_USERNAME=username
+DB_PASSWORD=password
+DB_DATABASE=rustdesk_console
+```
+Restart Console — it will auto-create tables and migrate data. See [Database Migrations](/reference/database-migrations/).
+
+### Q: Docker image pull is very slow in China
+
+**A:** Configure a domestic mirror accelerator, or manually pull and import images. Community discussion at [Issue #492](https://github.com/databk/rustdesk-console/issues/492).
+
+## Authentication & Login
+
+### Q: Forgot admin password
+
+**A:** Use the recovery tool:
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --reset-password
+
+# Linux native
+cd /opt/rustdesk-console
+node dist/main.js --reset-password
+```
+
+### Q: OIDC login returns Bad Request from client
+
+**A:** RustDesk client adds `apiDomain` to `/api/oidc/auth` requests. Ensure backend is up to date. See [Issue #484](https://github.com/databk/rustdesk-console/issues/484).
+
+### Q: LDAP login not working
+
+**A:** Check:
+1. LDAP server address and port correct
+2. Bind DN and password have search permissions
+3. Search filter matches LDAP user attributes
+4. Use "Test Connection" button
+5. Check backend logs for LDAP errors
+
+## Device Management
+
+### Q: Device shows offline but is actually online
+
+**A:** Common causes:
+1. **Heartbeat timeout** — Device hasn't sent heartbeat in 60s; check if client is running
+2. **Network issue** — Device can't reach hbbs
+3. **HTTPS reverse proxy issue** — hbbs WebSocket not properly proxied ([Issue #482](https://github.com/databk/rustdesk-console/issues/482))
+4. **hbbs service down** — Check if hbbs is running
+
+### Q: Cloned devices can't both join address book
+
+**A:** This is the UUID collision problem. Enable `DEVICE_CLONE_ISOLATION=true`. See [Device Clone Isolation](/admin-guide/device-clone-isolation/).
+
+### Q: Device UUID containing `/` returns 404 on edit
+
+**A:** Frontend URL encoding issue, fixed in latest version. Update to latest. See [Issue #534](https://github.com/databk/rustdesk-console/issues/534).
+
+## Web Client
+
+### Q: Web Client won't connect
+
+**A:** Check:
+1. **HTTPS** — Web Client requires HTTPS
+2. **WebSocket proxy** — Nginx needs `/api/web-client/socket` WebSocket upgrade config
+3. **Web Client settings** — Admin has enabled it with correct server addresses
+4. **Browser** — Use Chrome 90+ or Firefox 90+
+5. See [Web Client Troubleshooting](/troubleshooting/web-client/)
+
+### Q: Web Client controlling Android shows "unsupported protocol message"
+
+**A:** Android RustDesk client protocol version may be incompatible. Update Android client to latest. See [Issue #468](https://github.com/databk/rustdesk-console/issues/468).
+
+## Custom Client
+
+### Q: Custom client build fails
+
+**A:** Common causes:
+1. **GitHub Token invalid** — Check token has `repo` and `workflow` permissions
+2. **Generator repo misconfigured** — Verify repo address and branch
+3. **macOS x86_64 fails** — Known sed syntax compatibility issue
+4. See [Custom Client Troubleshooting](/troubleshooting/custom-client/)
+
+## System Update
+
+### Q: Updater container keeps restarting with errors
+
+**A:** Common in non-standard environments (e.g., Synology NAS). Check updater logs. If you don't need auto-update, disable the updater container. See [Updater Troubleshooting](/troubleshooting/updater/).
+
+### Q: How to view backend logs
+
+**A:**
+```bash
+# Docker
+docker compose logs -f rustdesk-console
+
+# Linux
+journalctl -u rustdesk-console -f
+```
+
+Adjust verbosity with `LOG_LEVEL` environment variable.

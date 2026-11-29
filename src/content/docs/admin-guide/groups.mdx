@@ -1,0 +1,66 @@
+---
+title: Groups
+description: Organize users and devices with groups
+---
+
+## Why Use Groups?
+
+Groups help you organize and manage large numbers of users and devices:
+
+- **User Groups** — Group users by department or function for batch management and permission assignment
+- **Device Groups** — Group devices by location or purpose for strategy assignment and access control
+
+## User Groups
+
+### Default User Group
+
+The system automatically creates a default user group that new users join by default. The default group cannot be deleted.
+
+### Create a User Group
+
+Requires `user_groups.create` permission:
+
+1. Click "User Groups" in the left menu
+2. Click "Create User Group"
+3. Enter group name and notes
+4. Save
+
+### Manage Group Members
+
+1. Click a group name to enter the detail page
+2. View member list
+3. Move users in or out of the group
+
+### Uses for User Groups
+
+- **Address book sharing** — Shared address books can set access rules by user group
+- **Strategy assignment** — Strategies can be assigned to user groups
+- **Permission scope** — Role permissions can be limited to specific device groups
+
+## Device Groups
+
+Only Super Admin can manage device groups.
+
+### Create a Device Group
+
+1. Click "Device Groups" in the left menu
+2. Click "Create Device Group"
+3. Enter group name and notes
+4. Save
+
+### Manage Device Group Members
+
+1. Click a group name to enter the detail page
+2. View device list within the group
+3. Move devices in or out of the group
+
+### Uses for Device Groups
+
+- **Strategy assignment** — Strategies can be assigned to device groups; group members inherit the strategy
+- **Permission scope** — Limit users to only see/operate devices in specific groups
+- **Web Client access control** — Limit users to only connect to devices in specific groups
+
+## Next Steps
+
+- [Roles & Permissions →](/admin-guide/rbac/) — Permissions can be scoped to device groups
+- [Strategy →](/user-guide/strategy/) — Strategies can be assigned to groups

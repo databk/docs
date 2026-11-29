@@ -1,0 +1,85 @@
+---
+title: Environment Variables
+description: All configurable environment variables for RustDesk Console
+---
+
+## Core Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `JWT_SECRET` | — | **Required for production.** JWT token signing key, at least 32 chars |
+| `ADMIN_PASSWORD` | — | Initial admin password |
+| `DB_TYPE` | `sqlite` | Database type: `sqlite`, `mysql`, or `mariadb` |
+| `DATA_DIR` | `./data` | Database file and build artifacts directory |
+| `LOG_LEVEL` | `log` | Log level: `verbose`, `debug`, `log`, `warn`,2C `error`, `fatal` |
+
+## Database Configuration
+
+### SQLite (Default)
+
+No additional configuration needed. Database file stored in `DATA_DIR`.
+
+### MySQL / MariaDB
+
+| Variable | Description |
+|----------|-------------|
+| `DB_HOST` | Database host address |
+| `DB_PORT` | Database port (default 3306) |
+| `DB_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+| `DB_DATABASE` | Database name |
+
+## Network Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TRUSTED_PROXY` | — | Trusted reverse proxy IP for correct client IP detection |
+| `PORT` | `3000` | Backend API server port |
+
+## Device Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DEVICE_CLONE_ISOLATION` | `false` | Enable device clone isolation for same UUID but different ID |
+
+## Docker Compose Profiles
+
+| Profile | Services | Description |
+|---------|----------|-------------|
+| `server` | `hbbs`, `hbbr` | Enable RustDesk relay servers alongside Console |
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+## System Update Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SYSTEM_UPDATE_INSTALL_PATH` | `/opt/rustdesk-console` | Update install path |
+| `SYSTEM_UPDATE_SOCKET_PATH` | `/tmp/rustdesk-console-updater.sock` | Update communication Unix socket |
+| `SYSTEM_UPDATE_MAINTENANCE_FILE` | `/tmp/rustdesk-console-maintenance` | Maintenance mode flag file |
+
+## Log Levels
+
+From most verbose to least:
+
+| Level | Description |
+|-------|-------------|
+| `verbose` | All logs including SQL queries |
+| `debug` | Debug-level info |
+| `log` | General runtime logs (default) |
+| `warn` | Warning messages only |
+| `error` | Error messages only |
+| `fatal` | Fatal errors only |
+
+:::tip
+For production, set to `warn` or `error` to reduce log output. With many devices, `debug`-level heartbeat logs are very frequent.
+:::
+
+## Rate Limiting
+
+Default: 100 requests per IP per 60 seconds. Enforced by `DeviceThrottlerGuard`.
+
+Login endpoint: 5 attempts/minute.
+Passkey authentication: 10 attempts/minute.

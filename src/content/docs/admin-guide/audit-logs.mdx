@@ -1,0 +1,85 @@
+---
+title: Audit Logs
+description: View connection records, file transfer logs, security alerts, and operation logs
+---
+
+## What are Audit Logs?
+
+Audit logs record all remote connections and system operations for later review. Requires `audit.view` permission.
+
+## Four Types of Audit Logs
+
+### 1. Connection Audit
+
+Records all remote desktop connection events:
+
+| Info | Description |
+|------|-------------|
+| Device ID | Connected remote device |
+| Connection Type | Remote control/file transfer/port forwarding/camera/terminal |
+| Client Info | Initiating client IP and info |
+| Time | Request time, establishment time, close time |
+| Status | Whether connection succeeded |
+
+**Operations**: Search by device ID, connection type, time range; view details; disconnect active sessions (requires `devices.disconnect`); export CSV (max 1000).
+
+### 2. File Transfer Audit
+
+Records all file transfer events:
+
+| Info | Description |
+|------|-------------|
+| Remote Device ID | Device involved in transfer |
+| Direction | Upload or download |
+| File Info | Filename and size |
+| Time | When transfer occurred |
+
+**Operations**: Search by device ID, direction, time range; view file list details; export CSV.
+
+### 3. Security Alerts
+
+Records security anomaly events:
+
+| Alert Type | Description | Color |
+|------------|-------------|-------|
+| IP whitelist violation | Non-whitelisted IP attempted connection | Red |
+| ID whitelist violation | Non-whitelisted device ID attempted connection | Red |
+| >30 attempts | Single IP exceeded 30 connection attempts | Orange |
+| 6 attempts in 1 min | High-frequency attempts | Orange |
+| IPv6 prefix exceeded | Too many attempts from IPv6 prefix range | Orange |
+| OS login backoff | OS login backoff triggered | Volcanic |
+| OS login concurrency | Concurrent login limit exceeded | Volcanic |
+| Session scope violation | Session scope violation | Magenta |
+
+**Operations**: Search by device ID, alert type, time range; export CSV.
+
+### 4. Console Operation Audit
+
+Records all management operations performed in the Console UI:
+
+| Info | Description |
+|------|-------------|
+| Actor | User who performed the operation |
+| Action | e.g., create user, modify strategy |
+| Target Type | Type of target object |
+| Target ID | Specific ID of target |
+| Result | Allowed or denied |
+| Reason | If denied, why |
+| Client IP | Actor's IP |
+| Before/After | Data comparison before and after |
+
+**Operations**: Search by actor, action, target type, result, time range; view before/after state comparison; end Web Client sessions (requires `devices.disconnect`).
+
+## Log Retention Policy
+
+Admins can set audit log retention days in **System Settings → General**. Logs exceeding the retention period are automatically cleaned.
+
+Recommended based on scale:
+- Few devices (<50): retain 90 days
+- Medium (50-500): retain 30-60 days
+- Many (>500): retain 7-30 days
+
+## Next Steps
+
+- [Server Management →](/admin-guide/server-management/) — Manage ban rules
+- [System Settings →](/admin-guide/system-settings/) — Configure log retention

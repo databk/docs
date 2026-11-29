@@ -1,0 +1,70 @@
+---
+title: Choose Deployment Method
+description: Pick the right deployment method for your environment
+---
+
+## Four Deployment Methods Compared
+
+| Method | Best For | Difficulty | Flexibility | Recommended |
+|--------|----------|-----------|-------------|-------------|
+| **Docker** | Most users | Low | High | ★★★★★ |
+| **Linux Native** | Servers without Docker | Medium | High | ★★★★ |
+| **OpenWrt** | Routers/embedded devices | High | Medium | ★★★ |
+| **Single Executable (SEA)** | Single binary distribution | Medium | Low | ★★★ |
+
+## Which Should I Choose?
+
+### Choose Docker if...
+
+- You have a Linux server (VPS, cloud host, NAS, etc.)
+- You have Docker installed or are willing to install it
+- You want the simplest deployment and update experience
+- You want all services (including hbbs/hbbr) launched together
+
+**→ [Docker Deployment Guide](/getting-started/docker/)**
+
+### Choose Linux Native if...
+
+- Your server doesn't have Docker and you don't want to install it
+- You want fine-grained control (systemd services, log rotation, etc.)
+- You're running on ARM devices (Raspberry Pi, etc.)
+
+**→ [Linux Deployment Guide](/getting-started/linux/)**
+
+### Choose OpenWrt if...
+
+- You want to run Console on a router
+- Your device has limited resources (RAM < 512MB)
+- You need LuCI interface integration
+
+**→ [OpenWrt Deployment Guide](/getting-started/openwrt/)**
+
+### Choose Single Executable (SEA) if...
+
+- You need to distribute a single executable file
+- You don't want to depend on Node.js runtime
+- You want to create a minimal Docker image
+
+**→ [Single Executable Guide](/getting-started/sea/)**
+
+## What's Next After Deployment?
+
+Regardless of which method you choose, after deployment you need to:
+
+1. **Configure reverse proxy and HTTPS** — Required for production, see [Reverse Proxy & HTTPS](/getting-started/reverse-proxy/)
+2. **First login and change password** — See [First Login & Setup](/getting-started/first-setup/)
+3. **Configure RustDesk client connections** — Register devices to your Console
+4. **Set up authentication** — Configure LDAP, OIDC, or 2FA as needed
+
+## About hbbs/hbbr
+
+RustDesk's core services include:
+
+- **hbbs** (ID Server) — Device registration and connection addressing, port 21115
+- **hbbr** (Relay Server) — Relays remote desktop data streams, port 21117
+
+If you don't already have hbbs/hbbr running, Docker deployment can launch them together. Other methods require separate RustDesk Server deployment.
+
+:::tip
+If this is your first deployment, Docker is strongly recommended — it handles all dependencies automatically.
+:::

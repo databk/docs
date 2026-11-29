@@ -1,0 +1,78 @@
+---
+title: Custom Client Build Failures
+description: Diagnose custom client builder issues
+---
+
+## Build Submission Fails (500 Error)
+
+### Check GitHub Token
+
+1. Go to **Custom Client → Settings**
+2. Verify GitHub Token is valid with `repo` and `workflow` permissions
+3. If expired, regenerate and update
+
+### Check Generator Repository
+
+1. Verify repository address is correct
+2. Verify repository exists and is accessible
+3. Verify repository contains required workflow files
+
+### Check Backend Logs
+
+```bash
+# Docker
+docker compose logs rustdesk-console | grep -i "custom-client\|nexus"
+
+# Linux
+journalctl -u rustdesk-console | grep -i "custom-client\|nexus"
+```
+
+Common errors:
+- `failed to trigger build` → GitHub API call failed; check Token and repo config
+- `buildToken mismatch` → Build machine's token doesn't match Console
+
+## macOS x86_64 Build Fails
+
+**Symptom**: Build log shows `sed: 1: "src/common.rs": unterminated substitute in regular expression`
+
+**Cause**: macOS sed syntax incompatible with GNU sed
+
+**Fix**: Known issue ([Issue #547](https://github.com/databk/rustdesk-console/issues/547)) — awaiting generator repo fix.
+
+## Build Stuck in Pending
+
+**Possible causes**:
+1. GitHub Actions workflow not properly triggered
+2. Generator repo workflow file issues
+3. GitHub Actions queue congestion
+
+**Diagnosis**:
+1. Check generator repo's Actions page on GitHub
+2. Confirm workflow run was created
+3. View workflow run logs
+
+## Build Artifact Download Fails
+
+**Possible causes**:
+1. Build machine didn't upload artifacts correctly
+2. Artifact filename mismatch
+3. Path traversal protection blocking download
+
+**Diagnosis**:
+1. Check build record status is "completed"
+2. Check backend logs for upload/download records
+3. Confirm artifact filename
+
+## Android Build Issues
+
+Android custom client build support may be incomplete. See [Issue #493](https://github.com/databk/rustdesk-console/issues/493).
+
+For Android clients connecting to self-hosted servers:
+1. Use official Android client
+2. Manually configure ID Server and Relay Server addresses
+3. Wait for Android custom build feature to mature
+
+## Next Steps
+
+- [Custom Client Builder →](/admin-guide/custom-client/) — Usage guide
+- [FAQ →](/troubleshooting/faq/) — Other common issues

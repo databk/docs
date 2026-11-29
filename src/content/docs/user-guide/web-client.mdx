@@ -1,0 +1,115 @@
+---
+title: Web Client
+description: Remote control devices directly in your browser without installing a client
+---
+
+## What is the Web Client?
+
+The Web Client lets you remotely control devices directly in your browser without installing the RustDesk desktop client. Great for quick remote assistance, using computers where you can't install software, etc.
+
+## Connecting to a Device
+
+### 1. Open Web Client
+
+Click "Web Client" in the left menu (requires `web_client.connect` permission).
+
+### 2. Select a Device
+
+- Enter a device ID directly
+- Or select from your address book
+
+### 3. Enter Connection Password
+
+Enter the target device's connection password. Check "Remember Password" for next time.
+
+### 4. Start Remote Control
+
+Once connected, you'll see the remote device's desktop in your browser.
+
+## In-Session Operations
+
+### Display Control
+
+| Operation | Description |
+|-----------|-------------|
+| Fit Window | Auto-scale to fit browser window |
+| Original Size | Show remote desktop at original resolution |
+| Read-Only Mode | View only, no keyboard/mouse input |
+| Remote Cursor | Show/hide remote mouse pointer |
+| Fullscreen | Toggle fullscreen display |
+
+### Audio
+
+- Enable/disable remote audio
+- Volume control
+- Mute
+
+### Clipboard
+
+- Enable/disable clipboard sync
+- Supports text and image content
+
+### File Transfer (requires permission)
+
+If you have `web_client.file_transfer` permission:
+
+1. Click "File Transfer" in the toolbar
+2. Open the file transfer panel
+3. Upload files to the remote device or download to local
+
+### Keyboard and Input
+
+- **Keyboard Lock** — Capture keyboard input to remote session
+- **Shortcut Guide** — Show common shortcut hints
+- **On-Screen Keyboard** — Virtual keyboard, mobile-friendly
+
+### Touch Mode (Mobile)
+
+On phones/tablets:
+- **Pointer Mode** — Use touch to control mouse pointer
+- **Touch Mode** — Direct touch manipulation of remote interface
+
+### Auto-Connect
+
+Auto-initiate connection via URL parameters:
+
+```
+https://console.example.com/web-client?id=123456789
+```
+
+### Camera Mode
+
+Connect in camera mode via URL parameters:
+
+```
+https://console.example.com/web-client?id=123456789&mode=camera
+```
+
+## Web Client Admin Configuration
+
+Admins configure in **System Settings → Web Client**:
+
+| Setting | Description |
+|---------|-------------|
+| Enable Web Client | Toggle on/off |
+| Allowed Origins | HTTPS domains allowed to access Web Client |
+| ID Server URL | WebSocket address (wss://) |
+| Relay Server URL | Relay server WebSocket address |
+| Server Public Key | base64-encoded 32-byte public key |
+| WebRTC ICE Servers | STUN/TURN server list (optional) |
+
+:::tip
+Web Client requires HTTPS to work properly — WebRTC and WebAuthn browser APIs require a secure context.
+:::
+
+## Browser Requirements
+
+- Chrome/Edge 90+
+- Firefox 90+
+- Safari 15+
+- Requires WebSocket and WebRTC support
+
+## Next Steps
+
+- [Address Book →](/user-guide/address-book/) — Manage your device list
+- [Troubleshooting →](/troubleshooting/web-client/) — Web Client connection issues

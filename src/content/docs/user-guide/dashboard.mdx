@@ -1,0 +1,47 @@
+---
+title: Dashboard
+description: View system overview and trend analysis
+---
+
+## What is the Dashboard?
+
+The dashboard is Console's overview homepage, showing key system data and running status at a glance. Requires `dashboard.view` permission.
+
+## What Can You See?
+
+### Overview Cards
+
+| Card | Content |
+|------|---------|
+| Total Users | Admin and regular user counts with ratio |
+| Total Devices | Online and offline device counts with ratio |
+| Today's Connections | Successful and failed connection counts |
+| Today's File Transfers | Upload and download counts |
+
+### Resource Counts
+
+Quick view of resource quantities: address books, user/device groups, roles, strategies.
+
+### System Status
+
+Real-time server resource usage: CPU usage, memory usage, disk usage, system uptime.
+
+### Trend Charts
+
+Switch between 7-day / 30-day / 90-day time ranges:
+
+- **Connection trends** — Daily connection count changes
+- **New user trends** — Daily new user count
+- **Alert trends** — Daily security alert count
+
+## How to Use the Dashboard
+
+1. Log in to Console, click "Dashboard" in the left menu
+2. Review overview cards for quick system status
+3. If you spot anomalies (high failure rate, increasing alerts), dig into audit logs
+4. Switch trend chart time ranges to understand long-term patterns
+
+## Who Can Access?
+
+- **Super Admin** — Automatically has permission
+- **Roles with `dashboard.view` permission** — Can view the dashboard
