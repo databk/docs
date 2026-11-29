@@ -1,0 +1,89 @@
+---
+title: 自定义客户端构建
+description: 生成带自定义品牌和配置的 RustDesk 客户端
+---
+
+## 自定义客户端是什么？
+
+自定义客户端功能让你生成带你自己品牌标识和预设配置的 RustDesk 客户端安装包。用户安装后自动连接到你的服务器，无需手动配置。
+
+:::note
+此功能目前为 Beta 状态，只有超级管理员可以使用。
+:::
+
+## 配置构建环境
+
+在创建构建之前，需要先配置 GitHub Token 和生成器仓库：
+
+1. 进入"自定义客户端"页面
+2. 点击"设置"
+3. 配置：
+   - **GitHub Token** — 用于触发 GitHub Actions 构建
+   - **生成器仓库** — RustDesk 客户端构建仓库地址
+4. 保存设置
+
+## 创建构建
+
+1. 点击"创建构建"
+2. 选择目标平台和架构：
+
+| 平台 | 支持的架构 |
+|------|-----------|
+| Windows | x86_64, x86, aarch64 |
+| Linux | x86_64, aarch64, armv7 |
+| macOS | x86_64, aarch64 |
+| Android | aarch64, armv7, x86_64, universal |
+| iOS | aarch64 |
+| All | 全平台构建 |
+
+3. 配置自定义参数：
+   - 密码和盐值
+   - 连接类型
+   - 禁用安装/设置/账户/地址簿/TCP监听
+   - 应用名称
+   - 策略配置覆盖/默认设置
+
+4. 点击提交
+
+## 查看构建进度
+
+1. 在构建列表中查看状态：pending → building → completed/failed
+2. 点击"查看进度"弹窗查看详细构建步骤
+3. 构建失败可以点击"重试"
+
+## 下载构建产物
+
+构建完成后：
+
+1. 在构建列表中找到已完成的构建
+2. 点击下载按钮获取安装包
+3. 分发给用户安装
+
+## Logo 管理
+
+管理员可以上传自定义 Logo，构建的客户端会使用这个 Logo：
+
+- 上传 Logo：支持常见图片格式
+- 删除 Logo：恢复默认 RustDesk Logo
+- Logo 会在构建时自动嵌入客户端
+
+## 常见问题
+
+### 构建提交失败
+
+- 检查 GitHub Token 是否有效
+- 检查生成器仓库是否正确
+- 查看后端日志中的具体错误信息
+
+### macOS 构建失败
+
+macOS x86_64 构建可能因为 sed 语法兼容性问题失败，这是已知问题。
+
+### Android 构建不可用
+
+当前自定义客户端构建对 Android 的支持可能不完善。如果遇到问题，请参考 [Issue #493](https://github.com/databk/rustdesk-console/issues/493)。
+
+## 下一步
+
+- [故障排除 →](/zh-cn/troubleshooting/custom-client/) — 构建失败排查
+- [系统设置 →](/zh-cn/admin-guide/system-settings/) — 配置 GitHub Token

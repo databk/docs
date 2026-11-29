@@ -1,0 +1,150 @@
+---
+title: 常见问题（FAQ）
+description: RustDesk Console 常见问题解答
+---
+
+## 安装与部署
+
+### Q: Docker 部署后无法访问 Web 界面
+
+**A:** 检查以下几点：
+1. 确认容器正常运行：`docker compose ps`
+2. 确认端口 21114 已映射：`docker compose logs rustdesk-console-web`
+3. 确认防火墙没有阻止端口 21114
+4. 如果用了反向代理，检查 Nginx 配置
+
+### Q: 如何从 SQLite 迁移到 MySQL
+
+**A:** 修改 `.env` 文件中的数据库配置：
+```env
+DB_TYPE=mysql
+DB_HOST=你的MySQL地址
+DB_PORT=3306
+DB_USERNAME=用户名
+DB_PASSWORD=密码
+DB_DATABASE=rustdesk_console
+```
+重启 Console 后，系统会自动创建表结构并迁移数据。详见[数据库迁移](/zh-cn/reference/database-migrations/)。
+
+### Q: 国内拉取 Docker 镜像很慢
+
+**A:** 可以配置国内镜像加速器，或手动拉取镜像后导入。社区也在讨论建立国内镜像源（参考 [Issue #492](https://github.com/databk/rustdesk-console/issues/492)）。
+
+## 认证与登录
+
+### Q: 忘记了 admin 密码
+
+**A:** 使用恢复工具重置密码：
+```bash
+# Docker 部署
+docker exec -it rustdesk-console-1 node dist/main.js --reset-password
+
+# Linux 原生部署
+cd /opt/rustdesk-console
+node dist/main.js --reset-password
+```
+
+### Q: OIDC 登录从客户端报 Bad Request
+
+**A:** RustDesk 客户端会在 `/api/oidc/auth` 请求中带上 `apiDomain` 参数，如果后端不接受这个参数会报错。确保后端版本是最新的，或者检查 OIDC 配置是否正确。参考 [Issue #484](https://github.com/databk/rustdesk-console/issues/484)。
+
+### Q: LDAP 登录不成功
+
+**A:** 检查以下几点：
+1. LDAP 服务器地址和端口是否正确
+2. Bind DN 和密码是否有权限搜索用户
+3. 搜索过滤器是否匹配 LDAP 中的用户属性
+4. 使用"测试连接"按钮验证配置
+5. 查看后端日志中的 LDAP 错误信息
+
+## 设备管理
+
+### Q: 设备显示离线但实际在线
+
+**A:** 常见原因：
+1. **心跳超时** — 设备超过 60 秒未发送心跳，检查客户端是否正常运行
+2. **网络问题** — 设备到 hbbs 的网络不通
+3. **HTTPS 反代问题** — 反代后 hbbs 的 WebSocket 连接没有正确代理（参考 [Issue #482](https://github.com/databk/rustdesk-console/issues/482)）
+4. **hbbs 服务异常** — 检查 hbbs 是否正常运行
+
+### Q: 克隆的设备无法同时加入地址簿
+
+**A:** 这是 UUID 相同导致的问题。启用 `DEVICE_CLONE_ISOLATION=true` 即可解决。详见[设备克隆隔离](/zh-cn/admin-guide/device-clone-isolation/)。
+
+### Q: 设备 UUID 含 `/` 时编辑保存返回 404
+
+**A:** 这是前端 URL 编码问题，已在最新版本修复。请更新到最新版本。参考 [Issue #534](https://github.com/databk/rustdesk-console/issues/534)。
+
+## Web Client
+
+### Q: Web Client 连接不上
+
+**A:** 检查以下几点：
+1. **HTTPS** — Web Client 必须在 HTTPS 下工作
+2. **WebSocket 代理** — Nginx 需要配置 `/api/web-client/socket` 的 WebSocket 升级
+3. **Web Client 设置** — 确认管理员已启用 Web Client 并配置了正确的服务器地址
+4. **浏览器兼容性** — 使用 Chrome 90+ 或 Firefox 90+
+5. 详见 [Web Client 故障排除](/zh-cn/troubleshooting/web-client/)
+
+### Q: Web Client 控制安卓设备提示"不支持的协议消息"
+
+**A:** 安卓端 RustDesk 客户端的协议版本可能与 Web Client 不兼容。确保安卓客户端使用最新版本。参考 [Issue #468](https://github.com/databk/rustdesk-console/issues/468)。
+
+## 自定义客户端
+
+### Q: 自定义客户端构建失败
+
+**A:** 常见原因：
+1. **GitHub Token 无效** — 检查 Token 是否有 repo 和 workflow 权限
+2. **生成器仓库配置错误** — 确认仓库地址和分支正确
+3. **macOS x86_64 构建失败** — 已知的 sed 语法兼容性问题
+4. 详见 [自定义客户端故障排除](/zh-cn/troubleshooting/custom-client/)
+
+### Q: 安卓端自定义客户端不可用
+
+**A:** 当前对 Android 的支持可能不完善。参考 [Issue #493](https://github.com/databk/rustdesk-console/issues/493)。
+
+## 系统更新
+
+### Q: 更新器容器一直重启并报错
+
+**A:** 常见原因：
+1. 非标准部署环境（如群晖 NAS）可能不兼容更新器
+2. 检查更新器日志：`docker compose logs updater`
+3. 如果不需要自动更新，可以禁用更新器容器
+4. 详见 [更新器故障排除](/zh-cn/troubleshooting/updater/)
+
+### Q: 更新后数据丢失
+
+**A:** 正常情况下更新前会自动备份。如果数据丢失：
+1. 检查备份目录是否有备份文件
+2. 使用恢复工具恢复数据
+3. 详见 [恢复工具](/zh-cn/troubleshooting/recovery/)
+
+## 其他
+
+### Q: 如何设置中文界面
+
+**A:** 登录后点击右上角语言切换器选择"简体中文"。管理员可以在 **系统设置 → 常规设置** 中设置默认语言。
+
+### Q: SMTP 测试一直失败
+
+**A:** 检查以下几点：
+1. SMTP 服务器地址和端口是否正确
+2. 是否需要启用 SSL/TLS
+3. 用户名和密码是否正确
+4. 发件人邮箱是否与 SMTP 账号匹配
+5. 网络是否能访问 SMTP 服务器
+
+### Q: 如何查看后端日志
+
+**A:**
+```bash
+# Docker
+docker compose logs -f rustdesk-console
+
+# Linux 原生
+journalctl -u rustdesk-console -f
+```
+
+可以通过 `LOG_LEVEL` 环境变量调整日志详细程度。

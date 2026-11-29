@@ -1,0 +1,56 @@
+---
+title: 系统设置
+description: 配置 Console 的全局参数
+---
+
+## 系统设置是什么？
+
+系统设置是 Console 的全局配置中心，只有超级管理员可以访问。包含 6 个子页面。
+
+## 常规设置
+
+| 配置项 | 说明 |
+|--------|------|
+| 用户名水印 | 开关，在页面上叠加当前用户名水印（防止截图泄密） |
+| 默认语言 | 新访客的默认 UI 语言 |
+| 前端 URL | 用户访问 Console 的地址 |
+| 后端 URL | API 服务地址 |
+| WebAuthn/Passkeys | 启用 WebAuthn，设置依赖方名称 |
+| JWT Token 过期天数 | 登录会话的有效期 |
+| 审计日志保留天数 | 日志自动清理周期 |
+| 设备克隆隔离 | 分离相同 UUID 但不同 ID 的克隆设备 |
+
+## SMTP 配置
+
+配置邮件服务器，用于发送邀请邮件、验证码和密码重置邮件。
+
+详见 [认证配置 → SMTP](/zh-cn/admin-guide/authentication/#smtp-邮件配置)。
+
+## OIDC 提供商
+
+配置单点登录提供商。
+
+详见 [认证配置 → OIDC](/zh-cn/admin-guide/authentication/#oidc-单点登录)。
+
+## LDAP 配置
+
+配置企业目录认证。
+
+详见 [认证配置 → LDAP](/zh-cn/admin-guide/authentication/#ldap-配置)。
+
+## Web Client 设置
+
+配置浏览器远程桌面功能。
+
+详见 [Web Client → 管理配置](/zh-cn/user-guide/web-client/#web-client-管理配置管理员)。
+
+## 服务器管理连接
+
+配置 hbbs/hbbr 管理 API 连接。
+
+详见 [服务器管理 → 配置连接](/zh-cn/admin-guide/server-management/#配置服务器管理连接)。
+
+## 下一步
+
+- [认证配置 →](/zh-cn/admin-guide/authentication/) — 详细认证配置指南
+- [服务器管理 →](/zh-cn/admin-guide/server-management/) — 服务器管理功能

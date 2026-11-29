@@ -1,0 +1,75 @@
+---
+title: 部署架构
+description: hub-and-spoke 拓扑和多节点部署架构
+---
+
+## hub-and-spoke 拓扑
+
+RustDesk Console 支持 hub-and-spoke（中心-辐射）部署拓扑：
+
+```
+                    ┌──────────────┐
+                    │   Console    │
+                    │  (中心节点)   │
+                    └──────┬───────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       ┌──────▼──────┐ ┌──▼──────┐ ┌──▼──────┐
+       │   hbbs      │ │  hbbs   │ │  hbbs   │
+       │ (区域 A)    │ │(区域 B) │ │(区域 C) │
+       └──────┬──────┘ └──┬──────┘ └──┬──────┘
+              │            │            │
+       ┌──────▼──────┐ ┌──▼──────┐ ┌──▼──────┐
+       │   hbbr      │ │  hbbr   │ │  hbbr   │
+       │ (区域 A)    │ │(区域 B) │ │(区域 C) │
+       └─────────────┘ └─────────┘ └─────────┘
+```
+
+- **Console（中心）** — 管理所有区域的服务器节点
+- **hbbs（ID 服务器）** — 每个区域一个，处理设备注册和连接寻址
+- **hbbr（中继服务器）** — 每个区域一个，中继远程桌面数据流
+
+## 单节点部署
+
+最简单的部署方式，所有服务在一台机器上：
+
+```
+Console + hbbs + hbbr → 同一台服务器
+```
+
+适合：小型部署、个人使用、测试环境。
+
+## 多节点部署
+
+Console 管理多个区域的 hbbs/hbbr：
+
+1. 在 Console 的 **系统设置 → 服务器管理连接** 中配置管理 API
+2. 每个区域的 hbbs/hbbr 配置相同的管理 Token
+3. Console 自动发现并管理所有节点
+
+适合：跨地域部署、大规模设备管理、高可用需求。
+
+## Docker Compose 集成
+
+使用 `COMPOSE_PROFILES=server` 可以在 Console 旁一键启动 hbbs/hbbr：
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+如果 hbbs/hbbr 部署在其他机器上，不需要启用 server profile，只需在 Console 中配置服务器管理连接。
+
+## 端口说明
+
+| 服务 | 端口 | 协议 | 用途 |
+|------|------|------|------|
+| Console 前端 | 21114 | TCP | Web 界面 |
+| Console 后端 | 3000 | TCP | API 服务（内部） |
+| hbbs | 21115 | TCP | NAT 类型测试 |
+| hbbs | 21116 | TCP+UDP | ID 注册/心跳 |
+| hbbs | 21118 | TCP | WebSocket（Web Client） |
+| hbbs | 21119 | TCP | WebSocket（中继控制） |
+| hbbs | 21120 | TCP | 管理 API |
+| hbbr | 21117 | TCP | 中继数据流 |
+| hbbr | 21119 | TCP | WebSocket（中继控制） |

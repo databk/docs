@@ -1,0 +1,124 @@
+---
+title: Linux 部署
+description: 在 Linux 服务器上原生部署 RustDesk Console
+---
+
+## 前提条件
+
+- Linux 服务器（Ubuntu/Debian/CentOS 等）
+- Node.js >= 20.0.0
+- 至少 1GB 可用内存
+
+## 一键安装
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/databk/rustdesk-console/main/deployment/install-linux.sh | bash
+```
+
+安装脚本会自动：
+1. 下载最新版本
+2. 安装到 `/opt/rustdesk-console`
+3. 创建 systemd 服务
+4. 启动服务
+
+## 手动安装
+
+### 1. 下载并构建
+
+```bash
+git clone https://github.com/databk/rustdesk-console.git
+cd rustdesk-console
+pnpm install
+pnpm build
+```
+
+### 2. 配置环境变量
+
+创建 `/opt/rustdesk-console/.env`：
+
+```env
+JWT_SECRET=替换为一个随机字符串
+ADMIN_PASSWORD=你的管理员密码
+DB_TYPE=sqlite
+DATA_DIR=/opt/rustdesk-console/data
+LOG_LEVEL=log
+```
+
+### 3. 创建 systemd 服务
+
+```ini
+# /etc/systemd/system/rustdesk-console.service
+[Unit]
+Description=RustDesk Console
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/rustdesk-console
+ExecStart=/usr/bin/node dist/main.js
+Restart=always
+RestartSec=5
+EnvironmentFile=/opt/rustdesk-console/.env
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl daemon-reload
+systemctl enable rustdesk-console
+systemctl start rustdesk-console
+```
+
+### 4. 验证
+
+```bash
+# 检查服务状态
+systemctl status rustdesk-console
+
+# 检查 API
+curl http://localhost:3000/api/health
+```
+
+## 防火墙配置
+
+开放必要的端口：
+
+```bash
+# Console 前端
+ufw allow 21114/tcp
+
+# Console 后端 API（仅内部访问，不需要对外开放）
+# ufw allow 3000/tcp
+
+# hbbs（如果在本机运行）
+ufw allow 21115/tcp
+ufw allow 21116/tcp
+ufw allow 21116/udp
+ufw allow 21118/tcp
+ufw allow 21119/tcp
+
+# hbbr（如果在本机运行）
+ufw allow 21117/tcp
+ufw allow 21119/tcp
+```
+
+## 日志轮转配置
+
+```ini
+# /etc/logrotate.d/rustdesk-console
+/opt/rustdesk-console/logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 rustdesk rustdesk
+}
+```
+
+## 下一步
+
+- [首次登录与配置 →](/zh-cn/getting-started/first-setup/)
+- [反向代理与 HTTPS →](/zh-cn/getting-started/reverse-proxy/)

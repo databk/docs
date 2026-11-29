@@ -1,0 +1,88 @@
+---
+title: 数据库问题
+description: 排查数据库相关的问题
+---
+
+## SQLite 事务冻结
+
+**现象**：Console 运行正常但数据不再写入，重启后丢失自冻结以来的所有更改。
+
+**日志特征**：
+```
+ERROR [HeartbeatCacheService] Failed to flush heartbeat buffer: Transaction is not started yet
+```
+
+**原因**：SQLite 单连接上两个事务重叠，导致事务状态混乱。
+
+**解决方案**：
+1. 重启 Console 服务（会回滚未提交的事务）
+2. 升级到最新版本（此问题在新版本中已修复）
+3. 如果设备数量较多（>50），建议迁移到 MySQL
+
+参考 [Issue #507](https://github.com/databk/rustdesk-console/issues/507)。
+
+## MySQL 初始化报错
+
+**现象**：使用 MySQL 时创建表结构报错。
+
+**排查**：
+1. 确认 MySQL 版本 >= 5.7
+2. 确认数据库字符集为 `utf8mb4`
+3. 确认用户有 CREATE、ALTER、INDEX、REFERENCES 权限
+4. 查看后端日志中的具体 SQL 错误
+
+```sql
+-- 创建数据库
+CREATE DATABASE rustdesk_console CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 创建用户并授权
+CREATE USER 'rustdesk'@'%' IDENTIFIED BY '你的密码';
+GRANT ALL PRIVILEGES ON rustdesk_console.* TO 'rustdesk'@'%';
+FLUSH PRIVILEGES;
+```
+
+## 数据库文件持续增长
+
+**原因**：心跳数据每 15 秒写入一次，审计日志持续累积。
+
+**解决方案**：
+1. 设置合理的审计日志保留天数（系统设置 → 常规设置）
+2. 定期清理旧数据
+3. 考虑迁移到 MySQL（支持更好的数据管理）
+
+## 数据库迁移失败
+
+**现象**：启动时自动迁移报错。
+
+**排查**：
+1. 查看后端日志中的迁移错误
+2. 确认数据库用户有 DDL 权限
+3. 检查 `_migrations` 表是否有冲突的迁移记录
+4. 如果是版本跳跃升级，可能需要手动执行迁移
+
+手动执行迁移：
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --migrate
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --migrate
+```
+
+## SQLite 写入性能问题
+
+**现象**：设备数量多时 Console 响应变慢。
+
+**原因**：SQLite 是单写入者模型，高并发写入时性能下降。
+
+**解决方案**：
+1. 迁移到 MySQL（推荐设备数量 > 50 时）
+2. 设置 `LOG_LEVEL=warn` 减少日志写入
+3. 确保数据库文件在 SSD 上
+
+## 下一步
+
+- [环境变量 →](/zh-cn/reference/env-vars/) — 数据库配置参数
+- [数据库迁移 →](/zh-cn/reference/database-migrations/) — 迁移技术细节
+- [恢复工具 →](/zh-cn/troubleshooting/recovery/) — 数据恢复方法

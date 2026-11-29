@@ -1,0 +1,102 @@
+---
+title: 角色与权限
+description: 理解 RBAC 权限体系，创建和管理角色
+---
+
+## 权限体系概述
+
+RustDesk Console 使用 RBAC（基于角色的访问控制）来管理权限。核心逻辑：
+
+**用户 → 角色 → 权限**
+
+- 给用户分配角色
+- 角色包含一组权限
+- 用户通过角色获得权限
+
+## 内置角色
+
+| 角色 | 说明 | 谁能修改 |
+|------|------|---------|
+| 超级管理员 | 拥有所有权限，可以管理一切 | 不能编辑或删除 |
+| 操作员 | 拥有大部分管理权限，但不能管理角色 | 不能编辑或删除 |
+| 查看者 | 只能查看，不能修改 | 不能编辑或删除 |
+
+## 创建自定义角色
+
+只有超级管理员可以创建角色（`roles.create/edit/delete` 是系统权限）：
+
+1. 在左侧菜单点击"角色管理"
+2. 点击"创建角色"
+3. 输入角色名称和备注
+4. 在权限树中勾选需要的权限
+5. 可选：启用"受保护账户"开关
+6. 点击保存
+
+### 权限树
+
+权限按功能模块分组，勾选某个权限时会自动添加其依赖权限。例如勾选"创建用户"会自动勾选"查看用户"。
+
+### 受保护账户
+
+启用后，分配了该角色的用户会受到保护——其他管理员（非超级管理员）无法对这些用户执行启用/禁用、删除、修改等操作。
+
+### 角色预设
+
+创建角色时可以使用预设模板快速选择一组常用权限组合。
+
+## 可分配的权限列表
+
+| 模块 | 权限 | 说明 |
+|------|------|------|
+| 仪表盘 | dashboard.view | 查看仪表盘 |
+| 设备 | devices.view | 查看设备列表 |
+| | devices.edit | 编辑设备信息 |
+| | devices.status | 启用/禁用设备 |
+| | devices.delete | 删除设备 |
+| | devices.disconnect | 断开设备连接 |
+| 用户 | users.view | 查看用户列表 |
+| | users.create | 创建用户 |
+| | users.edit | 编辑用户 |
+| | users.status | 启用/禁用用户 |
+| | users.delete | 删除用户 |
+| | users.security | 修改用户安全设置 |
+| | users.force_logout | 强制用户登出 |
+| 用户组 | user_groups.view | 查看用户组 |
+| | user_groups.create | 创建用户组 |
+| 地址簿 | address_books.view | 查看共享地址簿访问 |
+| | address_books.edit | 编辑共享地址簿 |
+| | address_books.share | 分享地址簿 |
+| 策略 | strategies.view | 查看策略 |
+| | strategies.create | 创建策略 |
+| | strategies.edit | 编辑策略 |
+| | strategies.delete | 删除策略 |
+| | strategies.assign | 分配策略 |
+| 审计 | audit.view | 查看审计日志 |
+| 角色 | roles.view | 查看角色 |
+| | roles.assign | 分配角色 |
+| 服务器 | servers.view | 查看服务器 |
+| | servers.control | 控制服务器 |
+| | servers.config | 配置服务器 |
+| | servers.disconnect | 断开会话 |
+| | servers.ban | 管理封禁规则 |
+| Web Client | web_client.connect | 使用 Web Client |
+| | web_client.file_transfer | Web Client 文件传输 |
+
+## 权限作用域
+
+部分权限支持设备组作用域，可以限制权限只在特定设备组内生效：
+
+- `devices.view` — 可以限制只能看到某个设备组的设备
+- `web_client.connect` — 可以限制只能连接某个设备组的设备
+
+## 分配角色给用户
+
+1. 在用户管理页面找到目标用户
+2. 点击"分配角色"
+3. 选择角色
+4. 可选：设置设备组作用域
+
+## 下一步
+
+- [用户管理 →](/zh-cn/admin-guide/users/) — 创建和管理用户
+- [用户组与设备组 →](/zh-cn/admin-guide/groups/) — 分组管理

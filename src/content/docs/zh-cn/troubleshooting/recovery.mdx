@@ -1,0 +1,132 @@
+---
+title: 恢复工具
+description: 密码重置、数据库修复、维护模式清除等恢复操作
+---
+
+## 密码重置
+
+如果忘记了 admin 密码，可以通过命令行重置：
+
+```bash
+# Docker 部署
+docker exec -it rustdesk-console-1 node dist/main.js --reset-password
+
+# Linux 原生部署
+cd /opt/rustdesk-console
+node dist/main.js --reset-password
+```
+
+按提示输入新密码即可。
+
+## 数据库修复
+
+如果数据库损坏或出现异常，可以尝试修复：
+
+### SQLite
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 sqlite3 /app/data/rustdesk-console.db ".recover"
+
+# Linux
+sqlite3 /opt/rustdesk-console/data/rustdesk-console.db ".recover"
+```
+
+如果 `.recover` 无法修复，可以从备份恢复：
+
+```bash
+# 恢复备份
+cp /backup/rustdesk-console.db /app/data/rustdesk-console.db
+```
+
+### MySQL
+
+```bash
+# 检查表
+mysqlcheck -u root -p rustdesk_console
+
+# 修复表
+mysqlcheck -u root -p --repair rustdesk_console
+```
+
+## 维护模式清除
+
+如果系统更新失败后卡在维护模式：
+
+```bash
+# 删除维护模式标志文件
+rm /tmp/rustdesk-console-maintenance
+
+# 重启 Console 服务
+# Docker
+docker compose restart rustdesk-console
+
+# Linux
+systemctl restart rustdesk-console
+```
+
+## 备份恢复
+
+### 从自动备份恢复
+
+系统更新前会自动创建备份。备份文件通常在 `DATA_DIR` 目录下：
+
+```bash
+# 查看备份文件
+ls -la /app/data/backups/
+# 或
+ls -la /opt/rustdesk-console/data/backups/
+
+# 恢复备份
+docker compose down
+cp /app/data/backups/backup-YYYYMMDD/database.db /app/data/rustdesk-console.db
+docker compose up -d
+```
+
+### 手动备份
+
+建议定期手动备份：
+
+```bash
+# SQLite
+cp /app/data/rustdesk-console.db /backup/rustdesk-console-$(date +%Y%m%d).db
+
+# MySQL
+mysqldump -u root -p rustdesk_console > /backup/rustdesk-console-$(date +%Y%m%d).sql
+```
+
+## 自测模式
+
+Console 提供自测模式，用于验证系统是否正常：
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --self-test
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --self-test
+```
+
+自测会检查：
+- 数据库连接
+- 关键服务状态
+- 配置完整性
+
+## 数据目录结构
+
+了解数据目录中各文件的作用，方便备份和恢复：
+
+```
+DATA_DIR/
+├── rustdesk-console.db      # SQLite 数据库文件
+├── rustdesk-console.db-journal  # SQLite 日志文件（运行时存在）
+├── backups/                 # 自动备份目录
+├── custom-client/           # 自定义客户端构建产物
+└── logos/                   # 自定义 Logo 文件
+```
+
+## 下一步
+
+- [系统更新 →](/zh-cn/admin-guide/system-update/) — 更新功能说明
+- [数据库问题 →](/zh-cn/troubleshooting/database/) — 数据库问题排查

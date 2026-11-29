@@ -1,0 +1,60 @@
+---
+title: 设备克隆隔离
+description: 处理克隆设备 UUID 相同导致的问题
+---
+
+## 什么问题？
+
+当你用 Ghost 或类似工具克隆 Windows 系统，多台电脑会有相同的 `MachineGuid`（UUID）。RustDesk 客户端使用 UUID 注册设备，所以：
+
+- 克隆的设备会交替覆盖同一条设备记录
+- 心跳数据混乱
+- 无法将两台克隆设备同时加入地址簿（提示"设备已存在"）
+- 系统信息、策略、审计记录都可能串到错误的设备上
+
+但每台设备的 RustDesk 数字 ID 是不同的，所以理论上应该可以区分。
+
+## 解决方案：DEVICE_CLONE_ISOLATION
+
+启用 `DEVICE_CLONE_ISOLATION=true` 后，Console 会用 UUID + 数字 ID 的组合来识别设备，而不是只用 UUID。
+
+### 效果
+
+- 相同 UUID、不同 ID 的设备会被识别为独立设备
+- 各自有独立的心跳、系统信息、策略和地址簿记录
+- 不需要修改客户端的系统 MachineGuid
+- 不需要数据库结构迁移
+
+### 限制
+
+- UUID 和数字 ID 都相同的两台设备仍然无法区分
+- 如果某台设备的数字 ID 发生变化（如重装系统），会产生新的设备记录
+- hbbs 层面如果有相同 UUID 的覆盖问题，仍需单独处理
+
+## 如何启用
+
+在 `.env` 文件中添加：
+
+```env
+DEVICE_CLONE_ISOLATION=true
+```
+
+然后重启 Console 服务。
+
+## 验证
+
+启用后：
+
+1. 将两台克隆设备连接到 Console
+2. 在设备管理页面确认它们显示为两条独立记录
+3. 分别添加到地址簿，确认不再提示"设备已存在"
+4. 查看心跳和系统信息是否各自独立
+
+## 相关 Issue
+
+此功能来自 [Issue #463](https://github.com/databk/rustdesk-console/issues/463) 的修复。
+
+## 下一步
+
+- [设备管理 →](/zh-cn/user-guide/devices/) — 查看设备列表
+- [故障排除 →](/zh-cn/troubleshooting/faq/) — 更多常见问题

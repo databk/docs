@@ -1,0 +1,102 @@
+---
+title: 单文件打包（SEA）
+description: 将 RustDesk Console 打包为单个可执行文件
+---
+
+## 什么是 SEA？
+
+SEA（Single Executable Application）是 Node.js 的单文件打包技术。它把 RustDesk Console 的所有代码和依赖打包成一个独立的可执行文件，不需要安装 Node.js 就能运行。
+
+## 适用场景
+
+- 需要在没有 Node.js 的机器上运行
+- 想要最小化的 Docker 镜像
+- 需要分发单个二进制文件给用户
+
+## 支持的架构
+
+| 架构 | 说明 |
+|------|------|
+| x86_64 | 64位 Intel/AMD（主流服务器和桌面） |
+| aarch64 | 64位 ARM（树莓派 4、Apple Silicon） |
+| armv7l | 32位 ARM（旧款树莓派、嵌入式设备） |
+| mipsel | MIPS 小端（部分路由器） |
+
+## 构建步骤
+
+### 1. 准备构建环境
+
+```bash
+git clone https://github.com/databk/rustdesk-console.git
+cd rustdesk-console
+pnpm install
+```
+
+### 2. 构建项目
+
+```bash
+pnpm build
+```
+
+### 3. 打包 SEA
+
+```bash
+pnpm build:sea
+```
+
+生成的可执行文件在 `dist/` 目录下。
+
+## 运行方式
+
+```bash
+# 正常运行
+./rustdesk-console
+
+# 运行数据库迁移
+./rustdesk-console --migrate
+
+# 自测模式
+./rustdesk-console --self-test
+
+# 更新器模式
+./rustdesk-console --updater
+```
+
+## 配置
+
+SEA 模式下，配置按以下优先级读取：
+
+1. 命令行参数
+2. 环境变量
+3. 当前目录的 `.env` 文件
+4. 可执行文件同目录的 `.env` 文件
+
+## 优势与限制
+
+**优势：**
+- 无需 Node.js 运行时
+- 单文件分发，部署简单
+- 启动速度快
+
+**限制：**
+- 构建过程需要 Node.js 环境
+- 不支持运行时动态加载模块
+- 文件体积较大（约 80-100MB）
+
+## Docker + SEA 最小镜像
+
+```dockerfile
+FROM debian:bookworm-slim
+COPY rustdesk-console /app/rustdesk-console
+COPY .env /app/.env
+WORKDIR /app
+EXPOSE 3000
+CMD ["./rustdesk-console"]
+```
+
+镜像大小可控制在 120MB 左右。
+
+## 下一步
+
+- [首次登录与配置 →](/zh-cn/getting-started/first-setup/)
+- [反向代理与 HTTPS →](/zh-cn/getting-started/reverse-proxy/)

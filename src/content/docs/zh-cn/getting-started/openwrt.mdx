@@ -1,0 +1,83 @@
+---
+title: OpenWrt 部署
+description: 在 OpenWrt 路由器上部署 RustDesk Console
+---
+
+## 前提条件
+
+- OpenWrt 设备（路由器、软路由等）
+- 至少 512MB 内存（推荐 1GB+）
+- 足够的存储空间（至少 200MB）
+- 已安装 LuCI 界面
+
+## 资源限制说明
+
+OpenWrt 设备通常资源有限，请注意：
+
+- **内存** — Console 运行时约占 150-300MB 内存
+- **存储** — 安装包约 80MB，数据库会持续增长
+- **CPU** — 低端路由器（如 MT7621）可能响应较慢
+- **功能限制** — 自定义客户端构建和 Web Client 在低端设备上可能不可用
+
+## 安装方式
+
+### 通过 LuCI 安装（推荐）
+
+1. 在 LuCI 的软件包管理器中添加 RustDesk Console 源
+2. 搜索并安装 `luci-app-rustdesk-console`
+3. 安装完成后在 LuCI 菜单中找到 RustDesk Console
+
+### 手动安装 .ipk 包
+
+```bash
+# 下载 .ipk 包（从 GitHub Releases 获取对应架构的包）
+opkg update
+opkg install rustdesk-console_*.ipk
+```
+
+## UCI 配置
+
+```bash
+# 配置数据库类型
+uci set rustdesk.console.db_type='sqlite'
+uci set rustdesk.console.data_dir='/mnt/sda1/rustdesk-data'
+uci set rustdesk.console.jwt_secret='你的JWT密钥'
+uci set rustdesk.console.admin_password='你的管理员密码'
+uci commit rustdesk
+```
+
+## 服务管理
+
+```bash
+# 启动
+/etc/init.d/rustdesk-console start
+
+# 停止
+/etc/init.d/rustdesk-console stop
+
+# 设置开机自启
+/etc/init.d/rustdesk-console enable
+
+# 查看状态
+/etc/init.d/rustdesk-console status
+```
+
+## 优化建议
+
+- **数据目录** — 挂载到外部 USB 存储或 SD 卡，避免占用闪存
+- **日志级别** — 设置为 `warn` 或 `error`，减少日志写入
+- **数据库** — 设备数量多时考虑使用外部 MySQL
+- **swap** — 内存不足时添加 swap 分区
+
+## LuCI 界面集成
+
+安装 `luci-app-rustdesk-console` 后，LuCI 菜单中会出现 Console 的快捷入口，点击即可跳转到 Console Web 界面。
+
+:::caution[HTTPS 提示]
+默认 LuCI 链接指向 HTTP。在局域网中使用时，建议配置 HTTPS 以保护登录凭据。详见[反向代理与 HTTPS](/zh-cn/getting-started/reverse-proxy/)。
+:::
+
+## 下一步
+
+- [首次登录与配置 →](/zh-cn/getting-started/first-setup/)
+- [反向代理与 HTTPS →](/zh-cn/getting-started/reverse-proxy/)

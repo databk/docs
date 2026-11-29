@@ -1,0 +1,145 @@
+---
+title: 反向代理与 HTTPS
+description: 配置 Nginx 反向代理和 HTTPS 证书，确保安全访问
+---
+
+## 为什么需要反向代理？
+
+生产环境中，你需要通过 HTTPS 访问 Console，原因：
+
+1. **安全** — HTTP 下登录密码和会话令牌会被明文传输
+2. **Web Client 必需** — 浏览器远程桌面功能要求 HTTPS
+3. **现代浏览器要求** — Passkey、WebRTC 等功能只在 HTTPS 下可用
+
+## Nginx 配置
+
+### 完整配置示例
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name console.example.com;
+
+    # SSL 证书
+    ssl_certificate /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    # 前端 Web 界面
+    location / {
+        proxy_pass http://127.0.0.1:21114;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 后端 API
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Web Client WebSocket（必需！）
+    location /api/web-client/socket {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400;
+    }
+}
+
+# HTTP 重定向到 HTTPS
+server {
+    listen 80;
+    server_name console.example.com;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+### 关键配置说明
+
+| 配置项 | 为什么重要 |
+|--------|-----------|
+| `X-Forwarded-Proto` | 让后端知道客户端用的是 HTTPS，否则可能出问题 |
+| WebSocket 升级 | Web Client 必需，不加这个浏览器远程桌面连不上 |
+| `proxy_read_timeout 86400` | WebSocket 长连接需要较长超时 |
+| HTTP → HTTPS 重定向 | 确保所有流量都走 HTTPS |
+
+## 获取 SSL 证书
+
+### Let's Encrypt（免费，推荐）
+
+```bash
+# 安装 certbot
+apt install certbot python3-certbot-nginx
+
+# 自动获取并配置证书
+certbot --nginx -d console.example.com
+```
+
+证书会自动续期，无需手动操作。
+
+### 自签名证书（仅测试用）
+
+```bash
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout privkey.pem -out fullchain.pem \
+  -subj "/CN=console.example.com"
+```
+
+:::warning
+自签名证书在浏览器中会显示安全警告，仅适合内部测试。生产环境请使用 Let's Encrypt。
+:::
+
+## TRUSTED_PROXY 配置
+
+使用反向代理时，需要在 `.env` 中设置信任的代理 IP，否则后端无法正确获取客户端真实 IP：
+
+```env
+TRUSTED_PROXY=127.0.0.1
+```
+
+如果有多个代理，用逗号分隔：
+
+```env
+TRUSTED_PROXY=127.0.0.1,10.0.0.1
+```
+
+## 常见坑点
+
+### 设备全部显示离线
+
+**原因**：HTTPS 反代后，hbbs 的 WebSocket 连接没有正确代理。
+
+**解决**：确保 Nginx 配置了 hbbs 的 WebSocket 代理（端口 21118/21119），或者让 RustDesk 客户端直接连接 hbbs 服务器，不经过反代。
+
+### Web Client 连接不上
+
+**原因**：`/api/web-client/socket` 的 WebSocket 升级没有配置。
+
+**解决**：确保 Nginx 配置中有 WebSocket 升级头（`Upgrade`、`Connection`），且 `proxy_read_timeout` 足够长。
+
+### Passkey 无法使用
+
+**原因**：Passkey（WebAuthn）只在 HTTPS 下工作。
+
+**解决**：确保通过 HTTPS 访问 Console，且 SSL 证书有效。
+
+### OIDC 回调失败
+
+**原因**：OIDC 提供商的回调 URL 配置不正确。
+
+**解决**：在 OIDC 提供商设置中，回调 URL 应该是 `https://console.example.com/api/oidc/callback`。
+
+## 下一步
+
+- [首次登录与配置 →](/zh-cn/getting-started/first-setup/) — 登录并完成初始设置
+- [故障排除 →](/zh-cn/troubleshooting/reverse-proxy/) — 更多 HTTPS/反代问题排查
