@@ -17,7 +17,7 @@ ERROR [HeartbeatCacheService] Failed to flush heartbeat buffer: Transaction is n
 **解决方案**：
 1. 重启 Console 服务（会回滚未提交的事务）
 2. 升级到最新版本（此问题在新版本中已修复）
-3. 如果设备数量较多（>50），建议迁移到 MySQL
+3. 如果设备数量较多（多于 50），建议迁移到 MySQL
 
 参考 [Issue #507](https://github.com/databk/rustdesk-console/issues/507)。
 
