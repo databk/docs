@@ -29,16 +29,39 @@ RustDesk Console is an enterprise-grade management platform for the RustDesk rem
 - **Dashboard** — Statistics overview, trend analysis, and real-time monitoring
 - **Server Management** — hbbs/hbbr server management with hub-and-spoke topology support
 - **System Updates** — Coordinated backend/frontend update mechanism with backup and rollback
+- **Web Client** — Browser-based remote desktop access via WebSocket/WebRTC with end-to-end encryption
+- **Custom Client Builder** — Generate customized RustDesk client builds
 - **Multi-Database Support** — SQLite (default), MySQL, and MariaDB
 
 ## Tech Stack
 
+RustDesk Console consists of two projects working together:
+
+### Backend (`rustdesk-console`)
+
 | Category | Technology |
 |----------|-----------|
-| Backend Framework | NestJS 11 |
+| Framework | NestJS 11 |
 | Language | TypeScript (ES2023) |
 | ORM | TypeORM 0.3 |
 | Database | SQLite / MySQL / MariaDB |
 | Runtime | Node.js >= 20.0.0 |
 | Packaging | SEA (Single Executable Application) |
+
+### Frontend (`rustdesk-console-web`)
+
+| Category | Technology |
+|----------|-----------|
+| Framework | React 19 + UmiJS Max (Ant Design Pro) |
+| UI Library | Ant Design 6 + Pro Components |
+| Language | TypeScript |
+| Web Client | WebSocket + WebRTC + Protobuf + libsodium E2E encryption |
+| Embedded Server | Rust + Actix-Web (static assets + API reverse proxy) |
+| i18n | 6 languages (en, zh-CN, ja, ko, fr, de) |
+
+### Deployment
+
+| Category | Technology |
+|----------|-----------|
 | Containerization | Docker + docker-compose |
+| Reverse Proxy | Nginx (Docker) or Rust embedded server |

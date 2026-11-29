@@ -3,17 +3,39 @@ title: 架构概览
 description: RustDesk Console 的模块化架构和系统设计概览。
 ---
 
-RustDesk Console 基于 NestJS 模块化架构构建，包含 20 个功能模块，覆盖远程桌面管理的所有方面。
+RustDesk Console 是一个全栈平台，由 NestJS 后端（`rustdesk-console`）和 React 前端（`rustdesk-console-web`）组成，协同提供全面的远程桌面管理。
 
 ## 系统架构
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│                    Web 界面 (21114)                       │
+│              前端 (rustdesk-console-web)                  │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │ 仪表盘  │  │ 设备    │  │ 地址簿  │  │ 审计    │    │
+│  │  页面   │  │  页面   │  │  页面   │  │  日志   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │ 策略    │  │ 服务器  │  │  用户   │  │  角色   │    │
+│  │  页面   │  │  页面   │  │  页面   │  │  页面   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │ 设置    │  │Web客户端│  │ 自定义  │  │  登录   │    │
+│  │  页面   │  │  功能   │  │  客户端 │  │  页面   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  React 19 + UmiJS Max + Ant Design 6 + 6语言国际化       │
 └──────────────────────┬───────────────────────────────────┘
-                       │ HTTP / WebSocket
+                       │ REST API + WebSocket + WebRTC
 ┌──────────────────────▼───────────────────────────────────┐
-│                  RustDesk Console 后端                    │
+│            API 代理 (Nginx / Rust Actix-Web)              │
+│  静态资源 + /api/* 反向代理 → 后端                         │
+└──────────────────────┬───────────────────────────────────┘
+                       │
+┌──────────────────────▼───────────────────────────────────┐
+│                  后端 (rustdesk-console)                   │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │ 认证    │  │ RBAC    │  │ 用户    │  │ 设备组  │    │
@@ -112,3 +134,76 @@ RustDesk Console 基于 NestJS 模块化架构构建，包含 20 个功能模块
 - **SQLite 写队列** — 序列化写入以避免并发问题
 - **Schema 差异比较** — 比较实际 schema 与实体定义
 - **自定义 TypeORM 日志器** — 与 Console 的日志系统集成
+
+## 前端架构
+
+前端（`rustdesk-console-web`）基于 React 19 + UmiJS Max（Ant Design Pro 脚手架）构建。
+
+### 页面模块
+
+| 页面 | 路由 | 权限 |
+|------|------|------|
+| 仪表盘 | `/dashboard` | `dashboard.view` |
+| 设备 | `/devices` | `devices.view` |
+| Web 客户端 | `/web-client` | `web_client.connect` |
+| 个人地址簿 | `/address-book/personal` | 登录 |
+| 共享地址簿 | `/address-book/shared` | 登录 |
+| 用户组 | `/groups/user` | `user_groups.view` |
+| 设备组 | `/groups/device` | 管理员 |
+| 用户 | `/users` | `users.view` |
+| 角色与权限 | `/roles` | `roles.view` |
+| 连接审计 | `/audits/conn` | `audit.view` |
+| 文件审计 | `/audits/file` | `audit.view` |
+| 告警审计 | `/audits/alarm` | `audit.view` |
+| 控制台审计 | `/audits/console` | `audit.view` |
+| 策略 | `/strategy` | `strategies.view` |
+| 自定义客户端 | `/custom-client` | 管理员 |
+| 通用设置 | `/settings/general` | 管理员 |
+| SMTP 设置 | `/settings/smtp` | 管理员 |
+| OIDC 提供商 | `/settings/oidc-providers` | 管理员 |
+| LDAP 设置 | `/settings/ldap` | 管理员 |
+| Web 客户端设置 | `/settings/web-client` | 管理员 |
+| 服务器管理 | `/settings/server-management` | 管理员 |
+| 用户中心 | `/user/center` | 登录 |
+| 登录 | `/user/login` | 无 |
+
+### 访问控制
+
+前端通过 UmiJS `access.ts` 实现 RBAC，将后端权限映射到路由级访问检查。当后端返回 403 时，触发 `auth:permissions-stale` 事件重新加载权限。返回 401 时，触发 `auth:session-expired` 清除令牌并跳转登录页。
+
+### API 交互方式
+
+| 交互类型 | 用途 |
+|----------|------|
+| REST API | 所有管理操作通过 `/api/*`，使用 Bearer 令牌 |
+| WebSocket | Web 客户端远程控制通过 `/api/web-client/socket` |
+| WebRTC | Web 客户端 P2P 连接通过 DataChannel |
+
+### Web 客户端功能
+
+Web 客户端（`src/features/web-client/`）是最复杂的前端模块，实现基于浏览器的远程桌面控制：
+
+| 子模块 | 职责 |
+|--------|------|
+| **core/** | 会话管理、加密、传输、网关、WebRTC、凭证 |
+| **clipboard/** | 剪贴板同步（文本、图片、粘贴、远程同步） |
+| **files/** | 文件传输（下载、本地目录、传输管理） |
+| **input/** | 输入处理（键盘映射、触摸、虚拟键盘、快捷键） |
+| **media/** | 媒体处理（音频、VP9/AV1 解码、光标、质量监控） |
+| **protocol/** | Protobuf 协议定义（自动生成） |
+| **worker/** | Web Worker 会话隔离 |
+
+### 国际化
+
+前端支持 6 种语言：英语、简体中文、日语、韩语、法语和德语。
+
+### API 代理层
+
+前端通过 API 代理提供服务，处理静态资源和 API 转发：
+
+| 代理模式 | 技术 | 用途 |
+|----------|------|------|
+| **Rust 嵌入式服务器** | Actix-Web | 单文件部署，嵌入静态资源 |
+| **Nginx** | Nginx Alpine | Docker 部署，独立静态资源 + API 代理 |
+
+两种模式都将 `/api/*` 请求转发到后端（`rustdesk-console`）的 3000 端口。

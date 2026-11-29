@@ -16,17 +16,46 @@ Web 客户端允许用户直接从浏览器连接到远程设备，无需安装 
 
 ## 架构
 
-Web 客户端由以下组件组成：
+Web 客户端由三层协同工作：
 
 | 组件 | 描述 |
 |------|------|
-| **Web 客户端前端** | 基于浏览器的 VNC/RTSP 查看器 |
-| **Web 客户端网关** | 浏览器与中继服务器之间的 WebSocket 代理 |
-| **Console 后端** | 认证和会话管理 |
+| **Web 客户端前端** | 基于 React 的 UI，使用 WebSocket/WebRTC 传输、Protobuf 协议和 libsodium 端到端加密 |
+| **Web 客户端网关** | 后端 WebSocket 代理，连接浏览器和中继服务器 |
+| **Console 后端** | 认证、会话管理和 RBAC 权限强制 |
+
+### 连接流程
 
 ```
-浏览器 → Web 客户端网关 (WebSocket) → hbbr (中继) → 远程设备
+浏览器 → REST API（创建会话，获取授权）→ WebSocket 升级 → 网关 → hbbr（中继）→ 远程设备
 ```
+
+1. 前端调用 `POST /api/web-client/sessions` 创建会话，获取 `WebClientGrant`（包含 `sessionGuid`、`tickets`、`expiresAt`）
+2. 浏览器将 HTTPS 升级为 WSS，连接 `/api/web-client/socket`
+3. 发送 `{ ticket }` 进行认证
+4. 收到 `{"ready":true}` 确认
+5. 进入正常数据传输，使用 Protobuf 编码 + libsodium 端到端加密
+
+### P2P 连接（WebRTC）
+
+当直连 P2P 连接可用时，WebRTC DataChannel 替代 WebSocket 作为传输层：
+
+1. `WebRtcOfferer` 创建 `RTCPeerConnection` 和 `DataChannel`
+2. 通过信令服务器（rendezvous）交换 SDP offer/answer
+3. 交换 ICE 候选用于 NAT 穿越
+4. 建立后 DataChannel 处理所有数据传输
+
+### Web 客户端子模块
+
+| 子模块 | 职责 |
+|--------|------|
+| **core/** | 会话管理、加密、传输、网关、WebRTC |
+| **clipboard/** | 剪贴板同步（文本、图片、粘贴） |
+| **files/** | 文件传输（下载、上传、传输管理） |
+| **input/** | 键盘映射、触摸输入、虚拟键盘、快捷键 |
+| **media/** | 音频播放/录制、VP9/AV1 解码、光标渲染 |
+| **protocol/** | Protobuf 协议定义（从 RustDesk 自动生成） |
+| **worker/** | Web Worker 会话隔离 |
 
 ## 部署
 
@@ -66,8 +95,10 @@ services:
 
 - Web 客户端会话使用与 Console 相同的 JWT 认证
 - 所有 Web 客户端连接都记录在审计系统中
-- Web 客户端访问可通过 RBAC 权限控制
+- Web 客户端访问可通过 RBAC 权限控制（`web_client.connect`）
 - 策略配置适用于 Web 客户端连接（文件传输、剪贴板等）
+- 通过 libsodium 端到端加密确保浏览器与远程设备间的数据机密性
+- 使用 DOMPurify 防止 Web 客户端 UI 中的 XSS 攻击
 - 网关强制执行与 API 服务器相同的限流
 
 ## 配置
@@ -79,6 +110,7 @@ services:
 
 ## 浏览器要求
 
-- 支持 WebSocket 的现代浏览器
-- 支持 WebAssembly（用于 VNC 解码器）
-- 剪贴板和文件传输 API 需要 HTTPS（浏览器安全限制）
+- 支持 WebSocket 和 WebRTC 的现代浏览器
+- 支持 WebAssembly（用于 VP9/AV1 视频解码）
+- 剪贴板、文件传输和 WebRTC API 需要 HTTPS（浏览器安全限制）
+- 支持 Web Worker（用于会话隔离）

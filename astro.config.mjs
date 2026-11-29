@@ -124,6 +124,13 @@ export default defineConfig({
               },
               link: '/guides/web-client/',
             },
+            {
+              label: 'Frontend Development',
+              translations: {
+                'zh-cn': '前端开发',
+              },
+              link: '/guides/frontend-development/',
+            },
           ],
         },
         {

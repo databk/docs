@@ -19,9 +19,11 @@ The default `docker-compose.yml` defines these services:
 
 | Service | Port | Description |
 |---------|------|-------------|
-| `rustdesk-console` | 3000 (internal) | Backend API server |
-| `rustdesk-console-web` | 21114 | Frontend web interface |
+| `rustdesk-console` | 3000 (internal) | Backend API server (NestJS) |
+| `rustdesk-console-web` | 21114 | Frontend web interface (Nginx + React) |
 | `updater` | — | System update service |
+
+The `rustdesk-console-web` service uses Nginx to serve the built React frontend and reverse-proxy `/api/*` requests to the backend. The Nginx configuration includes special WebSocket upgrade handling for the web client at `/api/web-client/socket`.
 
 ### With Relay Servers
 
@@ -85,6 +87,15 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
+    }
+
+    location = /api/web-client/socket {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 8h;
+        proxy_buffering off;
     }
 }
 ```
