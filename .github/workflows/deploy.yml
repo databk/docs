@@ -41,6 +41,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=docs
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          packageManager: npm
 
       - name: Print deployment URL
         env:
