@@ -22,7 +22,7 @@ cd rustdesk-console
 
 创建 `.env` 文件，设置最关键的三个变量：
 
-```env
+```bash
 JWT_SECRET=替换为一个随机字符串（至少32字符）
 ADMIN_PASSWORD=你的管理员密码
 DATA_DIR=./data
@@ -73,7 +73,7 @@ curl http://localhost:3000/api/health
 
 如果你的设备数量超过 100 台，建议使用 MySQL：
 
-```env
+```bash
 DB_TYPE=mysql
 DB_HOST=mysql
 DB_PORT=3306

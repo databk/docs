@@ -17,7 +17,7 @@ ERROR [HeartbeatCacheService] Failed to flush heartbeat buffer: Transaction is n
 **Solution**:
 1. Restart Console service (rolls back uncommitted transactions)
 2. Upgrade to latest version (fixed in newer releases)
-3. If device count is large (>50), migrate to MySQL
+3. If device count is large (over 50), migrate to MySQL
 
 See [Issue #507](https://github.com/databk/rustdesk-console/issues/507).
 
@@ -77,7 +77,7 @@ node dist/main.js --migrate
 **Cause**: SQLite uses a single-writer model; high concurrent writes degrade performance.
 
 **Solution**:
-1. Migrate to MySQL (recommended for >50 devices)
+1. Migrate to MySQL (recommended for over 50 devices)
 2. Set `LOG_LEVEL=warn` to reduce log writes
 3. Ensure database file is on SSD
 

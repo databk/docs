@@ -44,7 +44,7 @@ Records security anomaly events:
 |------------|-------------|-------|
 | IP whitelist violation | Non-whitelisted IP attempted connection | Red |
 | ID whitelist violation | Non-whitelisted device ID attempted connection | Red |
-| >30 attempts | Single IP exceeded 30 connection attempts | Orange |
+| Over 30 attempts | Single IP exceeded 30 connection attempts | Orange |
 | 6 attempts in 1 min | High-frequency attempts | Orange |
 | IPv6 prefix exceeded | Too many attempts from IPv6 prefix range | Orange |
 | OS login backoff | OS login backoff triggered | Volcanic |
@@ -75,9 +75,9 @@ Records all management operations performed in the Console UI:
 Admins can set audit log retention days in **System Settings → General**. Logs exceeding the retention period are automatically cleaned.
 
 Recommended based on scale:
-- Few devices (<50): retain 90 days
+- Few devices (under 50): retain 90 days
 - Medium (50-500): retain 30-60 days
-- Many (>500): retain 7-30 days
+- Many (over 500): retain 7-30 days
 
 ## Next Steps
 

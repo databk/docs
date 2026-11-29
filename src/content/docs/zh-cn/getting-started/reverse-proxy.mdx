@@ -103,13 +103,13 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
 
 使用反向代理时，需要在 `.env` 中设置信任的代理 IP，否则后端无法正确获取客户端真实 IP：
 
-```env
+```bash
 TRUSTED_PROXY=127.0.0.1
 ```
 
 如果有多个代理，用逗号分隔：
 
-```env
+```bash
 TRUSTED_PROXY=127.0.0.1,10.0.0.1
 ```
 
