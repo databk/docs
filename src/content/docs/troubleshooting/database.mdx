@@ -1,0 +1,88 @@
+---
+title: Database Issues
+description: Diagnose database-related problems
+---
+
+## SQLite Transaction Freeze
+
+**Symptom**: Console runs normally but data stops persisting; restart loses all changes since the freeze.
+
+**Log signature**:
+```
+ERROR [HeartbeatCacheService] Failed to flush heartbeat buffer: Transaction is not started yet
+```
+
+**Cause**: Two transactions overlapping on SQLite's single connection, causing transaction state confusion.
+
+**Solution**:
+1. Restart Console service (rolls back uncommitted transactions)
+2. Upgrade to latest version (fixed in newer releases)
+3. If device count is large (>50), migrate to MySQL
+
+See [Issue #507](https://github.com/databk/rustdesk-console/issues/507).
+
+## MySQL Initialization Error
+
+**Symptom**: Table creation errors when using MySQL.
+
+**Diagnosis**:
+1. Confirm MySQL version >= 5.7
+2. Confirm database charset is `utf8mb4`
+3. Confirm user has CREATE, ALTER, INDEX, REFERENCES permissions
+4. Check backend logs for specific SQL errors
+
+```sql
+-- Create database
+CREATE DATABASE rustdesk_console CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Create user and grant permissions
+CREATE USER 'rustdesk'@'%' IDENTIFIED BY 'your-password';
+GRANT ALL PRIVILEGES ON rustdesk_console.* TO 'rustdesk'@'%';
+FLUSH PRIVILEGES;
+```
+
+## Database File Keeps Growing
+
+**Cause**: Heartbeat data writes every 15 seconds; audit logs accumulate continuously.
+
+**Solution**:
+1. Set reasonable audit log retention days (System Settings → General)
+2. Periodically clean old data
+3. Consider migrating to MySQL (better data management)
+
+## Database Migration Failure
+
+**Symptom**: Auto-migration errors on startup.
+
+**Diagnosis**:
+1. Check backend logs for migration errors
+2. Confirm database user has DDL permissions
+3. Check `_migrations` table for conflicting migration records
+4. For version-skip upgrades, may need manual migration execution
+
+Manual migration:
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --migrate
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --migrate
+```
+
+## SQLite Write Performance Issues
+
+**Symptom**: Console becomes slow with many devices.
+
+**Cause**: SQLite uses a single-writer model; high concurrent writes degrade performance.
+
+**Solution**:
+1. Migrate to MySQL (recommended for >50 devices)
+2. Set `LOG_LEVEL=warn` to reduce log writes
+3. Ensure database file is on SSD
+
+## Next Steps
+
+- [Environment Variables →](/reference/env-vars/) — Database configuration parameters
+- [Database Migrations →](/reference/database-migrations/) — Migration technical details
+- [Recovery Tools →](/troubleshooting/recovery/) — Data recovery methods

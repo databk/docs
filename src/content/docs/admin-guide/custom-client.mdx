@@ -1,0 +1,89 @@
+---
+title: Custom Client Builder
+description: Generate customized RustDesk client builds with your branding
+---
+
+## What is the Custom Client Builder?
+
+The custom client builder lets you generate RustDesk client installers with your own branding and preset configuration. Users install and automatically connect to your server without manual setup.
+
+:::note
+This feature is currently in Beta. Only Super Admin can use it.
+:::
+
+## Configure Build Environment
+
+Before creating builds, configure GitHub Token and generator repository:
+
+1. Go to the "Custom Client" page
+2. Click "Settings"
+3. Configure:
+   - **GitHub Token** — Used to trigger GitHub Actions builds
+   - **Generator Repository** — RustDesk client build repository address
+4. Save
+
+## Create a Build
+
+1. Click "Create Build"
+2. Select target platform and architecture:
+
+| Platform | Supported Architectures |
+|----------|------------------------|
+| Windows | x86_64, x86, aarch64 |
+| Linux | x86_64, aarch64, armv7 |
+| macOS | x86_64, aarch64 |
+| Android | aarch64, armv7, x86_64, universal |
+| iOS | aarch64 |
+| All | All platforms |
+
+3. Configure custom parameters:
+   - Password and salt
+   - Connection type
+   - Disable install/settings/account/address book/TCP listener
+   - App name
+   - Strategy config override/default settings
+
+4. Submit
+
+## View Build Progress
+
+1. Check status in the build list: pending → building → completed/failed
+2. Click "View Progress" for detailed build steps
+3. Failed builds can be retried
+
+## Download Build Artifacts
+
+After build completion:
+
+1. Find the completed build in the list
+2. Click download to get the installer
+3. Distribute to users
+
+## Logo Management
+
+Admins can upload custom logos that will be embedded in built clients:
+
+- Upload: supports common image formats
+- Delete: restore default RustDesk logo
+- Logo is automatically embedded during build
+
+## Common Issues
+
+### Build submission fails
+
+- Check GitHub Token validity and permissions (`repo` and `workflow`)
+- Check generator repository configuration
+- Review backend logs for specific error messages
+
+### macOS build fails
+
+macOS x86_64 builds may fail due to sed syntax compatibility issues — this is a known issue.
+
+### Android build unavailable
+
+Android custom client build support may be incomplete. See [Issue #493](https://github.com/databk/rustdesk-console/issues/493).
+
+## Next Steps
+
+- [Troubleshooting →](/troubleshooting/custom-client/) — Build failure diagnosis
+- [System Settings →](/admin-guide/system-settings/) — Configure GitHub Token

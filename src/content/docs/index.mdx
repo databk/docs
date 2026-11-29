@@ -1,67 +1,64 @@
 ---
 title: RustDesk Console
-description: The open-source, self-hosted management platform for RustDesk.
+description: The open-source, self-hosted management platform for RustDesk
 template: splash
 hero:
-  tagline: The open-source, self-hosted management platform for RustDesk.
+  tagline: Manage your RustDesk remote desktop devices with ease
   actions:
     - text: Get Started
-      link: /getting-started/installation/
+      link: /getting-started/introduction/
       icon: right-arrow
       variant: primary
     - text: View on GitHub
-      link: https://github.com/rustdesk/rustdesk-console
+      link: https://github.com/databk/rustdesk-console
       icon: external
 ---
 
 ## What is RustDesk Console?
 
-RustDesk Console is an enterprise-grade management platform for the RustDesk remote desktop ecosystem. It serves as an open-source, self-hosted alternative to RustDesk Server Pro, providing comprehensive device management, authentication, access control, and monitoring capabilities.
+RustDesk Console is an open-source remote desktop management platform that helps you centrally manage all your RustDesk remote devices.
 
-## Key Features
+If you're using RustDesk for remote desktop connections, Console lets you:
 
-- **Device Management** — Register, monitor, and organize devices with heartbeat tracking and grouping
-- **Authentication & Security** — JWT login, TOTP 2FA, Passkey, LDAP, and OIDC SSO support
-- **Role-Based Access Control** — Fine-grained permission management with audit logging
-- **Address Book** — Personal and shared address books with tag-based organization
-- **Strategy Configuration** — Device, user, and group-level policy assignment with priority resolution
-- **Audit Logging** — Connection logs, file transfer logs, security alerts, and console operation tracking
-- **Dashboard** — Statistics overview, trend analysis, and real-time monitoring
-- **Server Management** — hbbs/hbbr server management with hub-and-spoke topology support
-- **System Updates** — Coordinated backend/frontend update mechanism with backup and rollback
-- **Web Client** — Browser-based remote desktop access via WebSocket/WebRTC with end-to-end encryption
-- **Custom Client Builder** — Generate customized RustDesk client builds
-- **Multi-Database Support** — SQLite (default), MySQL, and MariaDB
+- **See all devices at a glance** — Know which devices are online and which are offline
+- **Manage address books** — Save frequently used remote devices for quick access
+- **Control security policies** — Set who can connect remotely and what actions are allowed
+- **Remote control from your browser** — No client installation needed, just open a web page
+- **Track activity** — See who connected to which device and when
 
-## Tech Stack
+Simply put, RustDesk Console is the "management dashboard" for RustDesk.
 
-RustDesk Console consists of two projects working together:
+## Who is it for?
 
-### Backend (`rustdesk-console`)
+- **IT Administrators** — Need to centrally manage security and access for all remote devices
+- **Tech Enthusiasts** — Self-host remote desktop services with a convenient management UI
+- **Team Collaboration** — Share address books and collaboratively manage remote devices
 
-| Category | Technology |
-|----------|-----------|
-| Framework | NestJS 11 |
-| Language | TypeScript (ES2023) |
-| ORM | TypeORM 0.3 |
-| Database | SQLite / MySQL / MariaDB |
-| Runtime | Node.js >= 20.0.0 |
-| Packaging | SEA (Single Executable Application) |
+## Core Features
 
-### Frontend (`rustdesk-console-web`)
+| Feature | Description |
+|---------|-------------|
+| Device Management | View all registered devices with online status, system info, and grouping |
+| Address Book | Personal and shared address books with tag-based organization |
+| Web Client | Remote control directly in your browser, no client needed |
+| Strategy Configuration | Control security rules for remote connections (file transfer, clipboard, audio, etc.) |
+| Roles & Permissions | Fine-grained control over what each user can do and see |
+| Audit Logs | Record all connections, file transfers, and security alerts |
+| Server Management | Manage hbbs/hbbr server nodes directly from Console |
+| Custom Client Builder | Generate customized RustDesk client builds with your branding |
+| Dashboard | Statistics overview and trend analysis with real-time monitoring |
 
-| Category | Technology |
-|----------|-----------|
-| Framework | React 19 + UmiJS Max (Ant Design Pro) |
-| UI Library | Ant Design 6 + Pro Components |
-| Language | TypeScript |
-| Web Client | WebSocket + WebRTC + Protobuf + libsodium E2E encryption |
-| Embedded Server | Rust + Actix-Web (static assets + API reverse proxy) |
-| i18n | 6 languages (en, zh-CN, ja, ko, fr, de) |
+## Two Components Working Together
 
-### Deployment
+RustDesk Console consists of two parts:
 
-| Category | Technology |
-|----------|-----------|
-| Containerization | Docker + docker-compose |
-| Reverse Proxy | Nginx (Docker) or Rust embedded server |
+- **Backend** (`rustdesk-console`) — Handles data storage, authentication, and API
+- **Frontend** (`rustdesk-console-web`) — Provides the web management UI and Web Client
+
+Both run together in deployment, with the frontend connecting to the backend API.
+
+## Next Steps
+
+- [What is RustDesk Console? →](/getting-started/introduction/) — More detailed feature overview
+- [Choose Deployment Method →](/getting-started/choose-deployment/) — Pick the right installation approach
+- [Docker Deployment →](/getting-started/docker/) — Fastest way to get started

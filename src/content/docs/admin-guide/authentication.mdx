@@ -1,0 +1,118 @@
+---
+title: Authentication
+description: Configure LDAP, OIDC single sign-on, and SMTP email
+---
+
+## Authentication Methods Overview
+
+RustDesk Console supports multiple authentication methods that can be combined:
+
+| Method | Description | Configuration Location |
+|--------|-------------|------------------------|
+| Username/Password | Default method, available to all users | No configuration needed |
+| 2FA (TOTP) | Two-factor authentication, user-enabled | Personal Center |
+| Passkey | Passwordless login, requires HTTPS | Personal Center + General Settings |
+| LDAP | Enterprise directory integration | System Settings → LDAP |
+| OIDC | Single sign-on integration | System Settings → OIDC Providers |
+| SMTP Email | Verification codes and invitations | System Settings → SMTP |
+
+## LDAP Configuration
+
+LDAP lets you integrate enterprise directory services (Active Directory, OpenLDAP) so users log in with their domain accounts.
+
+### Configuration Steps
+
+1. Go to **System Settings → LDAP**
+2. Fill in:
+
+| Setting | Description | Example |
+|---------|-------------|---------|
+| LDAP URL | LDAP server address | `ldap://dc.example.com:389` |
+| Bind DN | Bind account | `cn=admin,dc=example,dc=com` |
+| Bind Password | Bind account password | — |
+| Search Base | User search starting point | `ou=users,dc=example,dc=com` |
+| Search Filter | User matching rule | `(uid={username})` |
+| Group Search Base | Group search starting point (optional) | `ou=groups,dc=example,dc=com` |
+| TLS | Enable TLS | Toggle |
+| Admin Group Mapping | Map LDAP group to admin | — |
+
+3. Click "Test Connection" to verify
+4. Click "Save"
+
+### LDAP Login Logic
+
+- Users already linked to LDAP → forced LDAP authentication
+- LDAP enabled and user exists in LDAP → LDAP authentication
+- Otherwise → fallback to local authentication
+
+## OIDC Single Sign-On
+
+OIDC lets you integrate SSO services (Keycloak, Google, Azure AD) so users log in with third-party accounts.
+
+### Configuration Steps
+
+1. Go to **System Settings → OIDC Providers**
+2. Click "Create Provider"
+3. Fill in:
+
+| Setting | Description |
+|---------|-------------|
+| Name | Button text shown on login page |
+| Issuer URL | OIDC provider's Issuer URL |
+| Client ID | Registered Client ID at provider |
+| Client Secret | Registered Client Secret at provider |
+| Scopes | Requested scope (usually `openid profile email`) |
+| Icon | Custom button icon (optional) |
+
+4. Click "Test Connection" to verify
+5. Enable the provider
+6. Drag to reorder multiple providers
+
+### OIDC Login Flow
+
+1. User clicks OIDC provider button on login page
+2. Redirects to provider's login page
+3. After successful login, callback to Console
+4. Console verifies token and creates/links user account
+
+:::tip
+OIDC callback URL format: `https://console.example.com/api/oidc/callback`. Register this address at your OIDC provider.
+:::
+
+## SMTP Email Configuration
+
+SMTP is used for sending invitation emails, verification codes, and password reset emails.
+
+### Configuration Steps
+
+1. Go to **System Settings → SMTP**
+2. Fill in:
+
+| Setting | Description | Example |
+|---------|-------------|---------|
+| SMTP Server | Mail server address | `smtp.gmail.com` |
+| Port | SMTP port | 587 |
+| SSL/TLS | Enable encryption | Toggle |
+| Username | SMTP account | — |
+| Password | SMTP password | — |
+| Sender Email | From address | `noreply@example.com` |
+
+3. Click "Test Connection" to send a test email
+4. Enable the configuration
+5. Save
+
+## WebAuthn/Passkey Configuration
+
+Admins configure in **System Settings → General**:
+
+| Setting | Description |
+|---------|-------------|
+| Enable WebAuthn | Toggle on/off |
+| Relying Party Name | Name shown in WebAuthn prompts |
+
+Once enabled, users can register Passkeys in Personal Center for passwordless login.
+
+## Next Steps
+
+- [Personal Center →](/user-guide/personal-center/) — Users enable 2FA/Passkey
+- [Troubleshooting →](/troubleshooting/faq/) — Authentication-related issues

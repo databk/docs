@@ -1,0 +1,83 @@
+---
+title: Frontend Development
+description: rustdesk-console-web frontend development guide
+---
+
+## Project Structure
+
+```
+rustdesk-console-web/
+├── config/           # UmiJS config (routes, proxy, settings)
+├── src/
+│   ├── pages/        # Page components
+│   ├── features/     # Feature modules (Web Client)
+│   ├── components/   # Common components
+│   ├── services/     # API service layer
+│   ├── locales/      # Internationalization (6 languages)
+│   ├── models/       # Data models
+│   ├── utils/        # Utility functions
+│   └── access.ts     # Permission control definitions
+├── server/           # Mock service
+├── tests/            # Tests
+└── package.json
+```
+
+## Development Commands
+
+```bash
+pnpm install          # Install dependencies
+pnpm dev              # Start dev server
+pnpm build            # Build production version
+pnpm test             # Run tests
+```
+
+## Framework
+
+- **UmiJS Max** — Ant Design Pro scaffold
+- **React 19** + **Ant Design 6** + **Pro Components**
+- **TypeScript**
+
+## Route Configuration
+
+Routes defined in `config/routes.ts` with config-based routing + RBAC permission control:
+
+- Each route can specify `access` permission code
+- Routes without permission don't appear in menu
+- Accessing unauthorized pages shows 403
+
+## Permission Sync
+
+- Backend returns 403 → triggers `auth:permissions-stale` event → reload permissions
+- Backend returns 401 → triggers `auth:session-expired` → clear token → redirect to login
+
+## API Service Layer
+
+All API calls go through service modules in `src/services/`, using a unified `request` function that automatically includes JWT token.
+
+## Internationalization
+
+Supports 6 languages, translation files in `src/locales/`:
+- `en-US` / `zh-CN` / `pt-BR` / `ru-RU` / `fr-FR` / `es-ES`
+
+## Web Client Protocol Generation
+
+Web Client uses Protobuf protocol for RustDesk communication, auto-generated:
+
+```bash
+pnpm proto:generate
+```
+
+## API Proxy Server
+
+Frontend is served through an API proxy with two modes:
+
+| Mode | Technology | Use Case |
+|------|-----------|----------|
+| Rust embedded | Actix-Web | Single-file deployment (SEA), embedded static assets |
+| Nginx | Nginx Alpine | Docker deployment, separate static assets + API proxy |
+
+## Code Quality
+
+- **Biome** — Code formatting and linting
+- **commitlint** — Commit message conventions
+- **Husky** — Git hooks

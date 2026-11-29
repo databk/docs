@@ -1,0 +1,145 @@
+---
+title: Reverse Proxy & HTTPS
+description: Configure Nginx reverse proxy and HTTPS certificates for secure access
+---
+
+## Why Do You Need a Reverse Proxy?
+
+In production, you need HTTPS access to Console because:
+
+1. **Security** — HTTP transmits login passwords and session tokens in plaintext
+2. **Web Client requires it** — Browser remote desktop needs HTTPS
+3. **Modern browser requirements** — Passkey, WebRTC, etc. only work under HTTPS
+
+## Nginx Configuration
+
+### Complete Example
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name console.example.com;
+
+    # SSL certificate
+    ssl_certificate /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    # Frontend web UI
+    location / {
+        proxy_pass http://127.0.0.1:21114;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Backend API
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Web Client WebSocket (required!)
+    location /api/web-client/socket {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400;
+    }
+}
+
+# HTTP redirect to HTTPS
+server {
+    listen 80;
+    server_name console.example.com;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+### Key Configuration Notes
+
+| Setting | Why It Matters |
+|---------|---------------|
+| `X-Forwarded-Proto` | Lets backend know client uses HTTPS |
+| WebSocket upgrade | Required for Web Client; without it, browser remote desktop won't connect |
+| `proxy_read_timeout 86400` | WebSocket long connections need extended timeout |
+| HTTP → HTTPS redirect | Ensures all traffic goes through HTTPS |
+
+## Getting SSL Certificates
+
+### Let's Encrypt (Free, Recommended)
+
+```bash
+# Install certbot
+apt install certbot python3-certbot-nginx
+
+# Automatically obtain and configure certificate
+certbot --nginx -d console.example.com
+```
+
+Certificates auto-renew — no manual action needed.
+
+### Self-Signed (Testing Only)
+
+```bash
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout privkey.pem -out fullchain.pem \
+  -subj "/CN=console.example.com"
+```
+
+:::warning
+Self-signed certificates show security warnings in browsers. Use Let's Encrypt for production.
+:::
+
+## TRUSTED_PROXY Configuration
+
+When using a reverse proxy, set the trusted proxy IP in `.env` so the backend can detect the real client IP:
+
+```env
+TRUSTED_PROXY=127.0.0.1
+```
+
+For multiple proxies, comma-separate:
+
+```env
+TRUSTED_PROXY=127.0.0.1,10.0.0.1
+```
+
+## Common Pitfalls
+
+### All Devices Show Offline
+
+**Cause**: After adding HTTPS reverse proxy, hbbs WebSocket connections aren't properly proxied.
+
+**Fix**: Ensure Nginx proxies hbbs WebSocket (ports 21118/21119), or let RustDesk clients connect directly to hbbs without going through the reverse proxy.
+
+### Web Client Won't Connect
+
+**Cause**: `/api/web-client/socket` WebSocket upgrade isn't configured.
+
+**Fix**: Ensure Nginx has WebSocket upgrade headers (`Upgrade`, `Connection`) and sufficient `proxy_read_timeout`.
+
+### Passkey Not Working
+
+**Cause**: Passkey (WebAuthn) only works under HTTPS.
+
+**Fix**: Ensure you're accessing Console via HTTPS with a valid SSL certificate.
+
+### OIDC Callback Fails
+
+**Cause**: OIDC provider's callback URL is misconfigured.
+
+**Fix**: Set the callback URL to `https://console.example.com/api/oidc/callback` in your OIDC provider settings.
+
+## Next Steps
+
+- [First Login & Setup →](/getting-started/first-setup/) — Log in and complete initial setup
+- [Troubleshooting →](/troubleshooting/reverse-proxy/) — More HTTPS/proxy issue resolution

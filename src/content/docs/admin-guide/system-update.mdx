@@ -1,0 +1,85 @@
+---
+title: System Update
+description: Perform version upgrades from within Console
+---
+
+## What is System Update?
+
+Console has a built-in controlled update mechanism that lets you upgrade to new versions directly from the web UI, without SSH-ing into servers.
+
+## Before Updating
+
+- Updates automatically back up data, but manual backup is also recommended
+- System enters maintenance mode during updates — users can't perform operations
+- Only official stable releases are offered — no beta/nightly upgrades
+
+## Perform an Update
+
+1. Check for available updates in System Settings or Dashboard
+2. System auto-checks for new versions hourly
+3. If a new version is available, click "Update"
+4. System automatically:
+   - Creates backup
+   - Enters maintenance mode
+   - Downloads new version
+   - Installs new version
+   - Exits maintenance mode
+5. Services automatically restore after update completes
+
+## Update Capabilities
+
+Different deployment methods support different update capabilities:
+
+| Deployment | Auto Update | Manual Update |
+|------------|-------------|---------------|
+| Docker | Yes (pull new image) | Yes |
+| Linux Native | Yes | Yes |
+| OpenWrt | No | Manual package install |
+| SEA | Yes | Yes |
+
+Check the system update page for your current deployment's capabilities.
+
+## Rollback
+
+If issues occur after updating, you can rollback:
+
+1. Go to the system update page
+2. View update history
+3. Select the version to rollback to
+4. Execute rollback
+
+Rollback restores backed-up data and program files.
+
+## Maintenance Mode
+
+During updates, the system enters maintenance mode:
+
+- All write operations blocked (creating users, modifying config, etc.)
+- Read operations normal (viewing data, audit logs)
+- Existing remote connections unaffected
+- New connections may be affected
+
+## Updater Service
+
+Docker deployment includes a separate `updater` container that executes update operations. If the updater container is unhealthy, update functionality will be unavailable.
+
+## Common Issues
+
+### "Updater registration unavailable"
+
+Usually occurs in non-standard deployments. Check:
+- Using official Docker images
+- Updater container running properly
+- Version manifest service accessible
+
+### Container keeps restarting after update
+
+Possible version compatibility issue:
+1. Check container logs: `docker compose logs rustdesk-console`
+2. Rollback to previous version
+3. Report the issue on GitHub
+
+## Next Steps
+
+- [Troubleshooting →](/troubleshooting/updater/) — Updater issue diagnosis
+- [Recovery Tools →](/troubleshooting/recovery/) — System recovery methods

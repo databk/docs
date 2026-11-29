@@ -1,0 +1,68 @@
+---
+title: First Login & Setup
+description: Log in to RustDesk Console for the first time and complete basic setup
+---
+
+## Logging In
+
+### 1. Open the Web Interface
+
+Visit `http://your-server-ip:21114` (or your configured HTTPS address) in your browser.
+
+### 2. Log In with Default Admin Account
+
+- **Username**: `admin`
+- **Password**: The `ADMIN_PASSWORD` you set in `.env`
+
+:::caution[Security Warning]
+Change your password immediately after first login! Click your avatar in the top-right → Personal Center → Security Settings → Change Password.
+:::
+
+### 3. Set Language
+
+After logging in, click the language switcher in the top-right corner and select your preferred language.
+
+Admins can also set the default language in **System Settings → General** — new users will automatically use this language.
+
+## Basic Configuration
+
+### Configure Site URLs
+
+Go to **System Settings → General**:
+
+- **Frontend URL** — The address users use to access Console (e.g., `https://console.example.com`)
+- **Backend URL** — The API service address (e.g., `https://console.example.com` — same as frontend if behind reverse proxy)
+
+These URLs are used for email invitation links, OIDC callbacks, etc. Make sure they're correct.
+
+### Configure JWT Token Expiry
+
+In **System Settings → General**, set the JWT token expiration in days. The default is usually fine; shorten it if you need stricter security.
+
+### Configure Audit Log Retention
+
+In **System Settings → General**, set how many days to retain audit logs. Logs consume database space — set this based on your storage capacity.
+
+## Connect RustDesk Clients
+
+### Register Devices to Console
+
+1. In the RustDesk client, open Settings → Network
+2. Set **ID Server** to your hbbs address (e.g., `console.example.com`)
+3. Set **Relay Server** to your hbbr address (leave empty if same as ID server)
+4. After saving, the client will automatically connect and register to Console
+
+Registered devices appear in the **Device Management** page.
+
+### Connect to Devices from Console
+
+Two ways:
+
+1. **Desktop client** — Find the device in your address book, double-click to connect
+2. **Web Client** — Click Web Client in Console, enter the device ID, and control directly in your browser
+
+## Next Steps
+
+- [User Guide →](/user-guide/dashboard/) — Learn how to use each feature module
+- [Admin Guide →](/admin-guide/users/) — Configure users and permissions
+- [Authentication →](/admin-guide/authentication/) — Set up LDAP/OIDC/2FA

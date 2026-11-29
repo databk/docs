@@ -1,0 +1,60 @@
+---
+title: Device Clone Isolation
+description: Handle issues caused by cloned devices with identical UUIDs
+---
+
+## The Problem
+
+When you clone Windows systems using Ghost or similar tools, multiple computers will have the same `MachineGuid` (UUID). RustDesk client uses UUID for device registration, so:
+
+- Cloned devices alternately overwrite the same device record
+- Heartbeat data gets mixed up
+- Can't add both cloned devices to the same address book ("Device already exists")
+- System info, strategies, and audit records may be associated with the wrong device
+
+However, each device has a different RustDesk numeric ID, so they should be distinguishable.
+
+## Solution: DEVICE_CLONE_ISOLATION
+
+Enable `DEVICE_CLONE_ISOLATION=true` and Console will use UUID + numeric ID combination to identify devices, instead of just UUID.
+
+### Effects
+
+- Devices with same UUID but different ID are recognized as independent devices
+- Each has independent heartbeat, system info, strategy, and address book records
+- No need to modify client system MachineGuid
+- No database schema migration needed
+
+### Limitations
+
+- Two devices with identical UUID AND identical ID still can't be distinguished
+- If a device's numeric ID changes (e.g., OS reinstall), a new device record is created
+- If hbbs itself has UUID overlap issues, that needs separate handling
+
+## How to Enable
+
+Add to your `.env` file:
+
+```env
+DEVICE_CLONE_ISOLATION=true
+```
+
+Then restart Console.
+
+## Verification
+
+After enabling:
+
+1. Connect two cloned devices to Console
+2. Confirm they appear as two independent records in Device Management
+3. Add both to an address book — no more "Device already exists" error
+4. Verify heartbeat and system info are independent
+
+## Related Issue
+
+This feature comes from the fix for [Issue #463](https://github.com/databk/rustdesk-console/issues/463).
+
+## Next Steps
+
+- [Device Management →](/user-guide/devices/) — View device list
+- [Troubleshooting →](/troubleshooting/faq/) — More common issues

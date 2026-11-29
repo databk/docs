@@ -1,0 +1,88 @@
+---
+title: Device Management
+description: View and manage all registered remote devices
+---
+
+## What is Device Management?
+
+The Device Management page shows all RustDesk devices connected to your Console. Every device with RustDesk client installed and connected to your server automatically appears here.
+
+## What Can You See?
+
+The device list table includes:
+
+| Column | Description |
+|--------|-------------|
+| Device ID | RustDesk-assigned unique numeric ID |
+| Device Name | Computer name |
+| Username | Device owner |
+| Device Group | Assigned group |
+| Status | Active or disabled |
+| Online Status | Online or offline (heartbeat within 60s = online) |
+| IP | Device IP address |
+| OS | Windows/Linux/macOS/Android, etc. |
+| CPU/Memory | Hardware specs |
+| Version | RustDesk client version |
+| Notes | Your custom notes |
+
+## Common Operations
+
+### Search and Filter
+
+- Search by ID, device name, username
+- Filter by OS, device group
+- Filter by online status
+
+### Edit Device Info
+
+1. Find the target device in the list
+2. Click "Edit"
+3. Modify notes, owner, device group, strategy
+4. Save
+
+### Enable/Disable Devices
+
+- **Disable** — Device can't register or connect, but data is preserved
+- **Enable** — Restore registration and connection ability
+- Supports batch operations
+
+### Delete a Device
+
+:::warning
+Deleting a device creates a "tombstone" record and bans the device from re-registering at the hbbs level. Confirm before deleting!
+:::
+
+1. First disable the device
+2. Only disabled devices can be deleted
+3. Can be restored via recovery tools (before tombstone cleanup)
+
+### Export Device List
+
+Click "Export CSV" — up to 1000 records.
+
+### Import Devices
+
+Supports bulk import from CSV files.
+
+### Force Disconnect
+
+If you have `devices.disconnect` permission, you can force-disconnect a device's active remote sessions. The command is sent on the next heartbeat.
+
+## Device Online Status
+
+Devices maintain online status via heartbeat:
+
+- Device sends heartbeat every 15 seconds
+- Heartbeat within 60 seconds → "Online"
+- No heartbeat for 60+ seconds → "Offline"
+
+If a device shows offline but you think it shouldn't be, check:
+- Device network connection
+- RustDesk client is running
+- hbbs server is working properly
+
+## Next Steps
+
+- [Address Book →](/user-guide/address-book/) — Save frequently used devices
+- [Strategy →](/user-guide/strategy/) — Control remote connection rules
+- [Web Client →](/user-guide/web-client/) — Connect remotely from browser

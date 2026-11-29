@@ -1,0 +1,87 @@
+---
+title: User Management
+description: Create, edit, and manage system users
+---
+
+## What is User Management?
+
+The User Management page lets you create and manage all Console users. Requires `users.view` permission.
+
+## Create a User
+
+1. Click "User Management" in the left menu (requires `users.create` permission)
+2. Click "Create User"
+3. Enter username, display name, email
+4. Set initial password or send an invitation email
+5. Select user group
+6. Save
+
+### Invite Users via Email
+
+If SMTP is configured:
+
+1. Click "Invite User"
+2. Enter email address
+3. System sends an invitation email; user completes registration via the email link
+
+## Edit a User
+
+Requires `users.edit` permission:
+
+1. Find the target user in the list
+2. Click "Edit"
+3. Modify display name, email, notes, user group
+4. Save
+
+## Enable/Disable Users
+
+Requires `users.status` permission:
+
+- **Disable** — User can't log in, but data is preserved
+- **Enable** — Restore login ability
+- Admin users can't be disabled (protection mechanism)
+- Supports batch operations
+
+## Delete a User
+
+Requires `users.delete` permission:
+
+1. First disable the user
+2. Only disabled users can be deleted
+3. Deletion is irreversible
+
+## Security Settings
+
+Requires `users.security` permission:
+
+- Reset user password
+- Disable user's 2FA
+- Manage user's Passkeys
+
+## Force Logout
+
+Requires `users.force_logout` permission:
+
+- Revokes all active sessions for a user
+- User needs to log in again
+
+## Assign Roles
+
+Requires `roles.assign` and `roles.view` permissions:
+
+1. Find the target user
+2. Click "Assign Role"
+3. Select the role
+4. Optionally set device group scope (limit role permissions to specific device groups)
+
+## Batch Operations
+
+- Batch enable/disable
+- Batch force logout
+- Batch move to user group
+- Import users
+
+## Next Steps
+
+- [Roles & Permissions →](/admin-guide/rbac/) — Configure user permissions
+- [Authentication →](/admin-guide/authentication/) — Set up LDAP/OIDC

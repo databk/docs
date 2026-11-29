@@ -1,0 +1,157 @@
+---
+title: API Reference
+description: RustDesk Console REST API endpoint overview
+---
+
+All API requests require JWT authentication. Login to obtain a token:
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "your-password"
+}
+```
+
+Include token in subsequent requests:
+
+```http
+Authorization: Bearer <token>
+```
+
+Rate limit: 100 requests per IP per 60 seconds. Exceeding returns `429`.
+
+## Authentication
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/auth/login` | Username/password login |
+| POST | `/api/auth/2fa/verify` | Verify TOTP code |
+| POST | `/api/passkey/register/begin` | Begin Passkey registration |
+| POST | `/api/passkey/register/verify` | Complete Passkey registration |
+| POST | `/api/passkey/auth/begin` | Begin Passkey login |
+| POST | `/api/passkey/auth/verify` | Complete Passkey login |
+| POST | `/api/oidc/auth` | Initiate OIDC SSO |
+| GET | `/api/oidc/callback` | OIDC callback |
+| POST | `/api/password-reset/request` | Request password reset |
+
+## Users
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/users` | List users |
+| POST | `/api/users` | Create user |
+| PATCH | `/api/users/:guid` | Update user |
+| DELETE | `/api/users/:guid` | Delete user |
+| POST | `/api/users/:guid/status` | Enable/disable user |
+
+## User Groups
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/user-groups` | List user groups |
+| POST | `/api/user-groups` | Create user group |
+| PATCH | `/api/user-groups/:guid` | Update user group |
+| DELETE | `/api/user-groups/:guid` | Delete user group |
+
+## Device Groups
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/device-groups` | List device groups |
+| POST | `/api/device-groups` | Create device group |
+| PATCH | `/api/device-groups/:guid` | Update device group |
+| DELETE | `/api/device-groups/:guid` | Delete device group |
+
+## Devices
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/devices` | List devices |
+| PATCH | `/api/devices/:guid` | Update device |
+| POST | `/api/devices/:guid/status` | Enable/disable device |
+| DELETE | `/api/devices/:guid` | Delete device |
+| POST | `/api/devices/:guid/disconnect` | Disconnect device |
+| POST | `/api/devices/tombstones/:uuid/restore` | Restore deleted device |
+
+## Address Book
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/ab/personal` | Get personal address book GUID |
+| GET | `/api/ab/shared` | List shared address books |
+| POST | `/api/ab/shared` | Create shared address book |
+| POST | `/api/ab/peer/add/:guid` | Add peer entry |
+| PATCH | `/api/ab/peer/:id` | Update peer entry |
+| DELETE | `/api/ab/peer/:id` | Delete peer entry |
+| POST | `/api/ab/tag/add/:guid` | Add tag |
+
+## Strategies
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/strategies` | List strategies |
+| POST | `/api/strategies` | Create strategy |
+| PATCH | `/api/strategies/:guid` | Update strategy |
+| DELETE | `/api/strategies/:guid` | Delete strategy |
+| POST | `/api/strategies/:guid/assign` | Assign strategy |
+| POST | `/api/strategies/:guid/unassign` | Unassign strategy |
+
+## Audit
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/audits/conn` | Connection audit logs |
+| GET | `/api/audits/file` | File transfer audit logs |
+| GET | `/api/audits/alarm` | Security alert logs |
+| GET | `/api/audits/console` | Console operation logs |
+
+## Dashboard
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/dashboard` | Statistics overview |
+| GET | `/api/dashboard/trends` | Trend analysis (param range=7d/30d/90d) |
+
+## Server Management
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/servers` | List server nodes |
+| POST | `/api/servers/:node/services/:service/:action` | Service control |
+| GET/PUT | `/api/servers/:node/services/:service/config` | Config management |
+| GET | `/api/servers/:node/sessions` | Active sessions |
+| DELETE | `/api/servers/:node/sessions/:uuid` | Disconnect session |
+| GET/PUT | `/api/servers/:node/bans` | Ban management |
+
+## Web Client
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/web-client/devices` | Accessible device list |
+| POST | `/api/web-client/sessions` | Create remote session |
+| DELETE | `/api/web-client/sessions/:guid` | End session |
+| WS | `/api/web-client/socket` | WebSocket gateway |
+
+## System Update
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/system-update/capabilities` | Update capabilities |
+| POST | `/api/system-update/plans` | Create update plan |
+| POST | `/api/system-update/jobs` | Create update job |
+| GET | `/api/system-update/jobs/current` | Current job status |
+
+## Response Format
+
+Success:
+```json
+{ "data": { ... }, "message": "Operation successful" }
+```
+
+Error:
+```json
+{ "statusCode": 400, "message": "Error description", "error": "Bad Request" }
+```

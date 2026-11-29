@@ -1,0 +1,56 @@
+---
+title: System Settings
+description: Configure Console's global parameters
+---
+
+## What are System Settings?
+
+System Settings is Console's global configuration center, accessible only to Super Admin. Contains 6 sub-pages.
+
+## General Settings
+
+| Setting | Description |
+|---------|-------------|
+| Username watermark | Toggle — overlay current username watermark on pages (prevents screenshot leaks) |
+| Default language | Default UI language for new visitors |
+| Frontend URL | Address users use to access Console |
+| Backend URL | API service address |
+| WebAuthn/Passkeys | Enable WebAuthn, set relying party name |
+| JWT Token expiry | Login session validity period in days |
+| Audit log retention | Log auto-cleanup period in days |
+| Device clone isolation | Separate cloned devices with same UUID but different ID |
+
+## SMTP Configuration
+
+Configure mail server for sending invitations, verification codes, and password reset emails.
+
+See [Authentication → SMTP](/admin-guide/authentication/#smtp-email-configuration).
+
+## OIDC Providers
+
+Configure single sign-on providers.
+
+See [Authentication → OIDC](/admin-guide/authentication/#oidc-single-sign-on).
+
+## LDAP Configuration
+
+Configure enterprise directory authentication.
+
+See [Authentication → LDAP](/admin-guide/authentication/#ldap-configuration).
+
+## Web Client Settings
+
+Configure browser remote desktop feature.
+
+See [Web Client → Admin Configuration](/user-guide/web-client/#web-client-admin-configuration).
+
+## Server Management Connection
+
+Configure hbbs/hbbr management API connection.
+
+See [Server Management → Configure Connection](/admin-guide/server-management/#configure-server-management-connection).
+
+## Next Steps
+
+- [Authentication →](/admin-guide/authentication/) — Detailed authentication configuration
+- [Server Management →](/admin-guide/server-management/) — Server management features

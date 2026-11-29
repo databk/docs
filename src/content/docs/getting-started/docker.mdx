@@ -1,0 +1,121 @@
+---
+title: Docker Deployment
+description: Deploy RustDesk Console quickly with Docker Compose
+---
+
+## Prerequisites
+
+- Docker and Docker Compose installed
+- Server with public IP or LAN-accessible IP
+- At least 1GB available memory
+
+## Quick Deployment (3 Minutes)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/databk/rustdesk-console.git
+cd rustdesk-console
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env` file with the three most critical variables:
+
+```env
+JWT_SECRET=replace-with-a-random-string-at-least-32-chars
+ADMIN_PASSWORD=your-admin-password
+DATA_DIR=./data
+```
+
+:::tip[Generate JWT Secret]
+Run `openssl rand -hex 32` to generate a secure random string.
+:::
+
+### 3. Start Services
+
+```bash
+docker compose up -d
+```
+
+This starts:
+- **rustdesk-console** (backend API) — internal port 3000
+- **rustdesk-console-web** (frontend UI) — port 21114
+- **updater** (update service)
+
+### 4. Also Start hbbs/hbbr (Optional)
+
+If you don't have a separate RustDesk Server, launch them together:
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+This additionally starts:
+- **hbbs** (ID Server) — ports 21115, 21116, 21118, 21119, 21120
+- **hbbr** (Relay Server) — ports 21117, 21119
+
+### 5. Verify Deployment
+
+```bash
+# Check all container status
+docker compose ps
+
+# Check backend API health
+curl http://localhost:3000/api/health
+```
+
+Open your browser and visit `http://your-server-ip:21114` — you should see the login page.
+
+## Production Configuration
+
+### Use MySQL Instead of SQLite
+
+If you have more than 100 devices, MySQL is recommended:
+
+```env
+DB_TYPE=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_USERNAME=rustdesk
+DB_PASSWORD=your-db-password
+DB_DATABASE=rustdesk_console
+```
+
+Then add a MySQL service in `docker-compose.yml` (see the repo's example config).
+
+### Configure Nginx Reverse Proxy
+
+HTTPS is required for production — see [Reverse Proxy & HTTPS](/getting-started/reverse-proxy/).
+
+### Data Persistence
+
+Ensure the `DATA_DIR` directory has a persistent mount to avoid data loss on container rebuild:
+
+```yaml
+volumes:
+  - ./data:/app/data  # SQLite database and build artifacts
+```
+
+## Common Operations
+
+```bash
+# View logs
+docker compose logs -f rustdesk-console
+docker compose logs -f rustdesk-console-web
+
+# Restart services
+docker compose restart
+
+# Update to new version
+docker compose pull && docker compose up -d
+
+# Stop all services
+docker compose down
+```
+
+## Next Steps
+
+- [First Login & Setup →](/getting-started/first-setup/) — Log in and complete initial setup
+- [Reverse Proxy & HTTPS →](/getting-started/reverse-proxy/) — Configure HTTPS access
+- [Environment Variables →](/reference/env-vars/) — All configurable options

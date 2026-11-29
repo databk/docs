@@ -1,0 +1,140 @@
+---
+title: HTTPS / Reverse Proxy Issues
+description: Diagnose reverse proxy and HTTPS configuration problems
+---
+
+## Quick Issue Reference
+
+| Problem | Likely Cause | Solution |
+|---------|-------------|----------|
+| All devices offline | hbbs WebSocket not proxied | Proxy hbbs ports or let clients connect directly |
+| Web Client won't connect | WebSocket upgrade not configured | Add Upgrade/Connection headers |
+| Passkey not working | Non-HTTPS access | Configure valid SSL certificate |
+| OIDC callback fails | Callback URL misconfigured | Update OIDC provider's callback URL |
+| Blank page/JS errors | Mixed content (HTTP+HTTPS) | Ensure all resources use HTTPS |
+
+## Nginx Configuration Checklist
+
+### Required Sections
+
+```nginx
+# 1. Frontend web UI
+location / {
+    proxy_pass http://127.0.0.1:21114;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 2. Backend API
+location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 3. Web Client WebSocket (critical!)
+location /api/web-client/socket {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 86400;
+}
+
+# 4. HTTP redirect to HTTPS
+server {
+    listen 80;
+    server_name console.example.com;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+### Common Omissions
+
+| Missing Item | Resulting Problem |
+|--------------|-------------------|
+| `X-Forwarded-Proto $scheme` | Backend doesn't know client uses HTTPS |
+| WebSocket upgrade headers | Web Client completely non-functional |
+| `proxy_read_timeout 86400` | WebSocket connections frequently drop |
+| HTTP→HTTPS redirect | Credentials transmitted in plaintext over HTTP |
+
+## TRUSTED_PROXY Configuration
+
+When using a reverse proxy, set in `.env`:
+
+```env
+TRUSTED_PROXY=127.0.0.1
+```
+
+Without this, the backend records all request IPs as the proxy server's IP, affecting:
+- Audit log client IP records
+- Rate limiting accuracy
+- Security alert IP identification
+
+## SSL Certificate Issues
+
+### Let's Encrypt Auto-Renewal
+
+```bash
+# Check renewal status
+certbot renew --dry-run
+
+# Manual renewal
+certbot renew
+```
+
+### Self-Signed Certificate Issues
+
+- Browser security warnings
+- Passkey/WebAuthn won't work
+- WebRTC may be restricted
+- Only suitable for internal testing
+
+## hbbs/hbbr and Reverse Proxy
+
+### Recommended: Don't Proxy hbbs/hbbr
+
+Let RustDesk clients connect directly to hbbs/hbbr without going through Nginx:
+
+- Client config: ID Server = `hbbs.example.com` (directly resolving to hbbs server)
+- Console web UI goes through Nginx reverse proxy (`console.example.com`)
+
+This avoids the complexity of hbbs WebSocket proxying.
+
+### If You Must Proxy
+
+Need to proxy all hbbs ports including TCP stream:
+
+```nginx
+stream {
+    server {
+        listen 21115;
+        proxy_pass hbbs:21115;
+    }
+    server {
+        listen 21116;
+        proxy_pass hbbs:21116;
+    }
+    server {
+        listen 21118;
+        proxy_pass hbbs:21118;
+    }
+    server {
+        listen 21119;
+        proxy_pass hbbs:21119;
+    }
+}
+```
+
+## Next Steps
+
+- [Reverse Proxy & HTTPS →](/getting-started/reverse-proxy/) — Complete configuration guide
+- [Web Client Issues →](/troubleshooting/web-client/) — Web Client diagnosis

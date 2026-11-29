@@ -1,9 +1,9 @@
 ---
 title: Architecture
-description: Overview of RustDesk Console's module-based architecture and system design.
+description: RustDesk Console modular architecture and system design overview
 ---
 
-RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustdesk-console`) and a React frontend (`rustdesk-console-web`), working together to provide comprehensive remote desktop management.
+RustDesk Console consists of a NestJS backend and React frontend, working together to provide remote desktop management.
 
 ## System Architecture
 
@@ -12,21 +12,21 @@ RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustd
 │              Frontend (rustdesk-console-web)              │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
-│  │Dashboard│  │ Devices │  │Address  │  │  Audit  │    │
+│  │Dashboard│  │ Devices │  │ Address │  │  Audit  │    │
 │  │  Page   │  │  Page   │  │  Book   │  │  Logs   │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
-│  │Strategy │  │ Servers │  │  Users  │  │  Roles  │    │
+│  │Strategy │  │ Server  │  │  Users  │  │  Roles  │    │
 │  │  Page   │  │  Page   │  │  Page   │  │  Page   │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
-│  │Settings │  │WebClient│  │Custom   │  │  Login  │    │
+│  │Settings │  │WebClient│  │ Custom  │  │  Login  │    │
 │  │  Page   │  │ Feature │  │  Client │  │  Page   │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
-│  React 19 + UmiJS Max + Ant Design 6 + 6-language i18n  │
+│  React 19 + UmiJS Max + Ant Design 6                    │
 └──────────────────────┬───────────────────────────────────┘
                        │ REST API + WebSocket + WebRTC
 ┌──────────────────────▼───────────────────────────────────┐
@@ -39,7 +39,7 @@ RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustd
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │  Auth   │  │  RBAC   │  │  User   │  │ Device  │    │
-│  │ Module  │  │ Module  │  │ Module  │  │ Group   │    │
+│  │ Module  │  │ Module  │  │ Module  │  │  Group  │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
@@ -53,14 +53,9 @@ RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustd
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
-│  │ Sysinfo │  │ Server  │  │ System  │  │  Web    │    │
+│  │Sysinfo  │  │ Server  │  │ System  │  │   Web   │    │
 │  │ Module  │  │  Mgmt   │  │ Update  │  │ Client  │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
-│                                                          │
-│  ┌─────────┐  ┌─────────┐                               │
-│  │ Custom  │  │ Update  │                               │
-│  │ Client  │  │ Check   │                               │
-│  └─────────┘  └─────────┘                               │
 │                                                          │
 │  ┌──────────────────────────────────────────────────┐   │
 │  │              Database Layer (TypeORM)             │   │
@@ -72,138 +67,84 @@ RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustd
            │                       │
     ┌──────▼──────┐         ┌──────▼──────┐
     │    hbbs     │         │    hbbr     │
-    │  ID Server  │         │ Relay Server│
+    │  ID Server  │         │Relay Server │
     └─────────────┘         └─────────────┘
 ```
 
-## Module Overview
+## Backend Modules
 
 | Module | Responsibility |
 |--------|---------------|
-| **auth** | JWT login, password reset, 2FA (TOTP), Passkey, OIDC SSO, LDAP |
-| **rbac** | Role-based access control, permission scoping, audit interceptor |
-| **user** | User CRUD operations |
-| **user-group** | User group management |
-| **device-group** | Device group management |
-| **heartbeat** | Device heartbeat reporting and status tracking |
-| **address-book** | Personal/shared address books, tags, peer management |
-| **strategy** | Policy assignment and priority resolution |
-| **audit** | Connection logs, file transfer logs, security alerts |
-| **dashboard** | Statistics, trends, real-time monitoring |
-| **settings** | Global configuration management |
-| **email** | Email sending with Handlebars templates |
-| **ldap** | LDAP authentication integration |
-| **oidc** | OIDC single sign-on |
-| **sysinfo** | Server system information collection |
-| **server-management** | hbbs/hbbr management, hub-and-spoke topology |
-| **system-update** | Coordinated update with backup and rollback |
-| **update-check** | Version checking and notifications |
-| **custom-client** | Custom client build management |
-| **web-client** | Web client integration |
+| auth | JWT login, password reset, 2FA, Passkey, OIDC, LDAP |
+| rbac | Role-based access control, permission scope, audit interceptor |
+| user | User CRUD |
+| user-group | User group management |
+| device-group | Device group management |
+| heartbeat | Device heartbeat and status tracking |
+| address-book | Personal/shared address books, tags |
+| strategy | Strategy assignment and priority resolution |
+| audit | Connection logs, file transfer logs, security alerts |
+| dashboard | Statistics, trends, real-time monitoring |
+| settings | Global configuration management |
+| email | Email sending |
+| ldap | LDAP authentication integration |
+| oidc | OIDC single sign-on |
+| sysinfo | System info collection |
+| server-management | hbbs/hbbr management |
+| system-update | Coordinated updates (backup and rollback) |
+| custom-client | Custom client building |
+| web-client | Web Client gateway |
 
-## Global Guard Chain
+## Request Processing Chain
 
-All API requests pass through a guard chain:
+All API requests go through:
 
 ```
-Request → DeviceThrottlerGuard → JwtAuthGuard → RbacGuard → Controller
+Request → Rate Limiting → JWT Auth → RBAC Permission Check → Controller → Audit Interceptor
 ```
 
-1. **DeviceThrottlerGuard** — Rate limiting (100 req/60s per IP)
-2. **JwtAuthGuard** — JWT authentication
-3. **RbacGuard** — Permission and role-based authorization
-
-## Updater Subsystem
-
-The updater is a separate subsystem with its own entry point, running as a worker process:
-
-| Component | Role |
-|-----------|------|
-| **Planner** | Determines update sequence |
-| **Worker** | Executes updates in a separate thread |
-| **Backup Manager** | Creates and manages backups |
-| **Maintenance Controller** | Manages maintenance mode |
-| **Installation Manager** | Tracks installed versions |
-
-## Database Layer
-
-The database layer provides:
-
-- **Multi-database support** — SQLite, MySQL, MariaDB
-- **Migration system** — Version-controlled schema changes
-- **SQLite write queue** — Serializes writes to avoid concurrency issues
-- **Schema diff** — Compares actual schema with entity definitions
-- **Custom TypeORM logger** — Integrated with the Console's logging system
-
-## Frontend Architecture
-
-The frontend (`rustdesk-console-web`) is built with React 19 + UmiJS Max (Ant Design Pro scaffold).
-
-### Page Modules
+## Frontend Page Routes
 
 | Page | Route | Permission |
-|------|-------|------------|
+|------|-------|-----------|
 | Dashboard | `/dashboard` | `dashboard.view` |
 | Devices | `/devices` | `devices.view` |
 | Web Client | `/web-client` | `web_client.connect` |
-| Personal Address Book | `/address-book/personal` | Login |
-| Shared Address Book | `/address-book/shared` | Login |
+| Personal Address Book | `/address-book/personal` | Logged in |
+| Shared Address Book | `/address-book/shared` | Logged in |
 | User Groups | `/groups/user` | `user_groups.view` |
 | Device Groups | `/groups/device` | Admin |
 | Users | `/users` | `users.view` |
-| Roles & Permissions | `/roles` | `roles.view` |
+| Roles | `/roles` | `roles.view` |
 | Connection Audit | `/audits/conn` | `audit.view` |
 | File Audit | `/audits/file` | `audit.view` |
-| Alarm Audit | `/audits/alarm` | `audit.view` |
+| Alert Audit | `/audits/alarm` | `audit.view` |
 | Console Audit | `/audits/console` | `audit.view` |
 | Strategy | `/strategy` | `strategies.view` |
 | Custom Client | `/custom-client` | Admin |
-| General Settings | `/settings/general` | Admin |
-| SMTP Settings | `/settings/smtp` | Admin |
-| OIDC Providers | `/settings/oidc-providers` | Admin |
-| LDAP Settings | `/settings/ldap` | Admin |
-| Web Client Settings | `/settings/web-client` | Admin |
-| Server Management | `/settings/server-management` | Admin |
-| User Center | `/user/center` | Login |
-| Login | `/user/login` | None |
+| System Settings | `/settings/*` | Admin |
 
-### Access Control
+## Web Client Submodules
 
-The frontend implements RBAC via UmiJS `access.ts`, which maps backend permissions to route-level access checks. When the backend returns 403, a `auth:permissions-stale` event triggers permission reload. When 401 is returned, `auth:session-expired` clears the token and redirects to login.
+| Submodule | Responsibility |
+|-----------|---------------|
+| core | Session management, encryption, transport, WebRTC |
+| clipboard | Clipboard sync |
+| files | File transfer |
+| input | Input handling (keyboard, mouse, touch) |
+| media | Audio/video codec, cursor rendering |
+| protocol | Protobuf protocol |
+| worker | Web Worker session isolation |
 
-### API Interaction
+## Internationalization
 
-| Interaction Type | Usage |
-|-----------------|-------|
-| REST API | All management operations via `/api/*` with Bearer token |
-| WebSocket | Web Client remote control via `/api/web-client/socket` |
-| WebRTC | Web Client P2P connections via DataChannel |
+Frontend supports 6 languages: English, Simplified Chinese, Portuguese, Russian, French, Spanish.
 
-### Web Client Feature
+## API Proxy Layer
 
-The Web Client (`src/features/web-client/`) is the most complex frontend module, enabling browser-based remote desktop control:
+| Mode | Technology | Use Case |
+|------|-----------|----------|
+| Rust embedded server | Actix-Web | Single-file deployment |
+| Nginx | Nginx Alpine | Docker deployment |
 
-| Sub-module | Responsibility |
-|------------|---------------|
-| **core/** | Session management, encryption, transport, gateway, WebRTC, credentials |
-| **clipboard/** | Clipboard sync (text, image, paste, remote sync) |
-| **files/** | File transfer (download, local directory, transfer manager) |
-| **input/** | Input handling (keyboard mapping, touch, virtual keyboard, shortcuts) |
-| **media/** | Media processing (audio, VP9/AV1 decode, cursor, quality monitor) |
-| **protocol/** | Protobuf protocol definitions (auto-generated) |
-| **worker/** | Web Worker session isolation |
-
-### Internationalization
-
-The frontend supports 6 languages: English, Simplified Chinese, Japanese, Korean, French, and German.
-
-### API Proxy Layer
-
-The frontend is served through an API proxy that handles both static assets and API forwarding:
-
-| Proxy Mode | Technology | Use Case |
-|-----------|------------|----------|
-| **Rust embedded server** | Actix-Web | Single-binary deployment, embedded static resources |
-| **Nginx** | Nginx Alpine | Docker deployment, separate static + API proxying |
-
-Both modes forward `/api/*` requests to the backend (`rustdesk-console`) on port 3000.
+Both forward `/api/*` requests to backend port 3000.

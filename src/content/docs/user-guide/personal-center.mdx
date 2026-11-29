@@ -1,0 +1,72 @@
+---
+title: Personal Center
+description: Manage your profile, security settings, and sessions
+---
+
+## What is the Personal Center?
+
+The Personal Center is where you manage your account info and security settings. Click your avatar in the top-right → "Personal Center".
+
+## Basic Info
+
+### Change Display Name and Email
+
+1. Go to Personal Center → "Basic Info" tab
+2. Edit display name (what other users see)
+3. Edit email (required, used for notifications and password recovery)
+4. Edit notes
+5. Save
+
+### Avatar
+
+- Supports JPG/PNG/WebP, max 2MB
+- Auto-scaled to 256x256 after upload
+- Can delete avatar to restore default
+
+## Security Settings
+
+### Change Password
+
+1. Go to Personal Center → "Security" tab
+2. Enter current password and new password
+3. Save
+
+:::note
+If you log in via LDAP or OIDC, you need to change your password in the original system, not in Console.
+:::
+
+### Enable Two-Factor Authentication (2FA)
+
+2FA uses TOTP (time-based one-time passwords), like Google Authenticator:
+
+1. Click "Enable 2FA"
+2. Scan the QR code with an authenticator app
+3. Enter the 6-digit code from the app to confirm
+4. After enabling, you'll need to enter a code every login
+
+### Passkey (Passwordless Login)
+
+Passkey uses WebAuthn technology — fingerprint, face recognition, or hardware keys instead of passwords:
+
+1. Click "Register Passkey"
+2. Follow browser prompts (touch fingerprint sensor, insert security key, etc.)
+3. After registration, you can:
+   - Log in with Passkey (no password needed)
+   - Enable Passkey as 2FA (verify Passkey on login)
+
+:::tip
+Passkey only works under HTTPS. Ensure Console is accessed via HTTPS.
+:::
+
+### Session Management
+
+View all your active login sessions:
+
+- Each session shows login time, IP address, browser info
+- Can revoke other sessions (force logout)
+- Changing password automatically invalidates all other sessions
+
+## Next Steps
+
+- [Authentication →](/admin-guide/authentication/) — Admin LDAP/OIDC configuration
+- [Roles & Permissions →](/admin-guide/rbac/) — Understand the permission system

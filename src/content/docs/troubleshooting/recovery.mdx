@@ -1,0 +1,131 @@
+---
+title: Recovery Tools
+description: Password reset, database repair, maintenance mode clearing, and other recovery operations
+---
+
+## Password Reset
+
+If you forgot the admin password, reset via command line:
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --reset-password
+
+# Linux native
+cd /opt/rustdesk-console
+node dist/main.js --reset-password
+```
+
+Follow the prompts to enter a new password.
+
+## Database Repair
+
+If the database is corrupted or behaving abnormally:
+
+### SQLite
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 sqlite3 /app/data/rustdesk-console.db ".recover"
+
+# Linux
+sqlite3 /opt/rustdesk-console/data/rustdesk-console.db ".recover"
+```
+
+If `.recover` can't fix it, restore from backup:
+
+```bash
+cp /backup/rustdesk-console.db /app/data/rustdesk-console.db
+```
+
+### MySQL
+
+```bash
+# Check tables
+mysqlcheck -u root -p rustdesk_console
+
+# Repair tables
+mysqlcheck -u root -p --repair rustdesk_console
+```
+
+## Clear Maintenance Mode
+
+If the system is stuck in maintenance mode after a failed update:
+
+```bash
+# Remove maintenance mode flag file
+rm /tmp/rustdesk-console-maintenance
+
+# Restart Console
+# Docker
+docker compose restart rustdesk-console
+
+# Linux
+systemctl restart rustdesk-console
+```
+
+## Backup Recovery
+
+### From Automatic Backup
+
+System updates automatically create backups. Backup files are typically in `DATA_DIR`:
+
+```bash
+# View backup files
+ls -la /app/data/backups/
+# or
+ls -la /opt/rustdesk-console/data/backups/
+
+# Restore backup
+docker compose down
+cp /app/data/backups/backup-YYYYMMDD/database.db /app/data/rustdesk-console.db
+docker compose up -d
+```
+
+### Manual Backup
+
+Recommended to back up regularly:
+
+```bash
+# SQLite
+cp /app/data/rustdesk-console.db /backup/rustdesk-console-$(date +%Y%m%d).db
+
+# MySQL
+mysqldump -u root -p rustdesk_console > /backup/rustdesk-console-$(date +%Y%m%d).sql
+```
+
+## Self-Test Mode
+
+Console provides a self-test mode to verify system health:
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --self-test
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --self-test
+```
+
+Self-test checks:
+- Database connection
+- Key service status
+- Configuration integrity
+
+## Data Directory Structure
+
+Understand the data directory for easier backup and recovery:
+
+```
+DATA_DIR/
+├── rustdesk-console.db      # SQLite database file
+├── rustdesk-console.db-journal  # SQLite journal (exists at runtime)
+├── backups/                 # Automatic backup directory
+├── custom-client/           # Custom client build artifacts
+└── logos/                   # Custom logo files
+```
+
+## Next Steps
+
+- [System Update →](/admin-guide/system-update/) — Update feature documentation
+- [Database Issues →](/troubleshooting/database/) — Database problem diagnosis
