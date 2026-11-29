@@ -26,6 +26,11 @@ export default defineConfig({
           icon: 'github',
           href: 'https://github.com/databk/rustdesk-console',
         },
+        {
+          label: 'Discord',
+          icon: 'discord',
+          href: 'https://discord.gg/vrQSJfqpwD',
+        },
       ],
       sidebar: [
         {
