@@ -3,17 +3,39 @@ title: Architecture
 description: Overview of RustDesk Console's module-based architecture and system design.
 ---
 
-RustDesk Console is built on a modular architecture using NestJS, with 20 functional modules that cover all aspects of remote desktop management.
+RustDesk Console is a full-stack platform consisting of a NestJS backend (`rustdesk-console`) and a React frontend (`rustdesk-console-web`), working together to provide comprehensive remote desktop management.
 
 ## System Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│                    Web Interface (21114)                  │
+│              Frontend (rustdesk-console-web)              │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │Dashboard│  │ Devices │  │Address  │  │  Audit  │    │
+│  │  Page   │  │  Page   │  │  Book   │  │  Logs   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │Strategy │  │ Servers │  │  Users  │  │  Roles  │    │
+│  │  Page   │  │  Page   │  │  Page   │  │  Page   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
+│  │Settings │  │WebClient│  │Custom   │  │  Login  │    │
+│  │  Page   │  │ Feature │  │  Client │  │  Page   │    │
+│  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
+│                                                          │
+│  React 19 + UmiJS Max + Ant Design 6 + 6-language i18n  │
 └──────────────────────┬───────────────────────────────────┘
-                       │ HTTP / WebSocket
+                       │ REST API + WebSocket + WebRTC
 ┌──────────────────────▼───────────────────────────────────┐
-│                  RustDesk Console Backend                 │
+│            API Proxy (Nginx / Rust Actix-Web)             │
+│  Static assets + /api/* reverse proxy → Backend           │
+└──────────────────────┬───────────────────────────────────┘
+                       │
+┌──────────────────────▼───────────────────────────────────┐
+│                  Backend (rustdesk-console)                │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │  Auth   │  │  RBAC   │  │  User   │  │ Device  │    │
@@ -112,3 +134,76 @@ The database layer provides:
 - **SQLite write queue** — Serializes writes to avoid concurrency issues
 - **Schema diff** — Compares actual schema with entity definitions
 - **Custom TypeORM logger** — Integrated with the Console's logging system
+
+## Frontend Architecture
+
+The frontend (`rustdesk-console-web`) is built with React 19 + UmiJS Max (Ant Design Pro scaffold).
+
+### Page Modules
+
+| Page | Route | Permission |
+|------|-------|------------|
+| Dashboard | `/dashboard` | `dashboard.view` |
+| Devices | `/devices` | `devices.view` |
+| Web Client | `/web-client` | `web_client.connect` |
+| Personal Address Book | `/address-book/personal` | Login |
+| Shared Address Book | `/address-book/shared` | Login |
+| User Groups | `/groups/user` | `user_groups.view` |
+| Device Groups | `/groups/device` | Admin |
+| Users | `/users` | `users.view` |
+| Roles & Permissions | `/roles` | `roles.view` |
+| Connection Audit | `/audits/conn` | `audit.view` |
+| File Audit | `/audits/file` | `audit.view` |
+| Alarm Audit | `/audits/alarm` | `audit.view` |
+| Console Audit | `/audits/console` | `audit.view` |
+| Strategy | `/strategy` | `strategies.view` |
+| Custom Client | `/custom-client` | Admin |
+| General Settings | `/settings/general` | Admin |
+| SMTP Settings | `/settings/smtp` | Admin |
+| OIDC Providers | `/settings/oidc-providers` | Admin |
+| LDAP Settings | `/settings/ldap` | Admin |
+| Web Client Settings | `/settings/web-client` | Admin |
+| Server Management | `/settings/server-management` | Admin |
+| User Center | `/user/center` | Login |
+| Login | `/user/login` | None |
+
+### Access Control
+
+The frontend implements RBAC via UmiJS `access.ts`, which maps backend permissions to route-level access checks. When the backend returns 403, a `auth:permissions-stale` event triggers permission reload. When 401 is returned, `auth:session-expired` clears the token and redirects to login.
+
+### API Interaction
+
+| Interaction Type | Usage |
+|-----------------|-------|
+| REST API | All management operations via `/api/*` with Bearer token |
+| WebSocket | Web Client remote control via `/api/web-client/socket` |
+| WebRTC | Web Client P2P connections via DataChannel |
+
+### Web Client Feature
+
+The Web Client (`src/features/web-client/`) is the most complex frontend module, enabling browser-based remote desktop control:
+
+| Sub-module | Responsibility |
+|------------|---------------|
+| **core/** | Session management, encryption, transport, gateway, WebRTC, credentials |
+| **clipboard/** | Clipboard sync (text, image, paste, remote sync) |
+| **files/** | File transfer (download, local directory, transfer manager) |
+| **input/** | Input handling (keyboard mapping, touch, virtual keyboard, shortcuts) |
+| **media/** | Media processing (audio, VP9/AV1 decode, cursor, quality monitor) |
+| **protocol/** | Protobuf protocol definitions (auto-generated) |
+| **worker/** | Web Worker session isolation |
+
+### Internationalization
+
+The frontend supports 6 languages: English, Simplified Chinese, Japanese, Korean, French, and German.
+
+### API Proxy Layer
+
+The frontend is served through an API proxy that handles both static assets and API forwarding:
+
+| Proxy Mode | Technology | Use Case |
+|-----------|------------|----------|
+| **Rust embedded server** | Actix-Web | Single-binary deployment, embedded static resources |
+| **Nginx** | Nginx Alpine | Docker deployment, separate static + API proxying |
+
+Both modes forward `/api/*` requests to the backend (`rustdesk-console`) on port 3000.

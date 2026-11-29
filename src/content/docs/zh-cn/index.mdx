@@ -29,16 +29,39 @@ RustDesk Console 是 RustDesk 远程桌面生态系统的企业级管理平台�
 - **仪表盘** — 统计概览、趋势分析和实时监控
 - **服务器管理** — hbbs/hbbr 服务器管理，支持 hub-and-spoke 拓扑
 - **系统更新** — 协调后端/前端更新机制，支持备份和回滚
+- **Web 客户端** — 基于 WebSocket/WebRTC 的浏览器远程桌面访问，端到端加密
+- **自定义客户端构建** — 生成自定义 RustDesk 客户端构建
 - **多数据库支持** — SQLite（默认）、MySQL 和 MariaDB
 
 ## 技术栈
 
+RustDesk Console 由两个项目协同工作：
+
+### 后端 (`rustdesk-console`)
+
 | 类别 | 技术 |
 |------|------|
-| 后端框架 | NestJS 11 |
+| 框架 | NestJS 11 |
 | 语言 | TypeScript (ES2023) |
 | ORM | TypeORM 0.3 |
 | 数据库 | SQLite / MySQL / MariaDB |
 | 运行时 | Node.js >= 20.0.0 |
 | 打包 | SEA（单文件可执行应用） |
+
+### 前端 (`rustdesk-console-web`)
+
+| 类别 | 技术 |
+|------|------|
+| 框架 | React 19 + UmiJS Max（Ant Design Pro 脚手架） |
+| UI 库 | Ant Design 6 + Pro Components |
+| 语言 | TypeScript |
+| Web 客户端 | WebSocket + WebRTC + Protobuf + libsodium 端到端加密 |
+| 嵌入式服务器 | Rust + Actix-Web（静态资源 + API 反向代理） |
+| 国际化 | 6 种语言（en、zh-CN、ja、ko、fr、de） |
+
+### 部署
+
+| 类别 | 技术 |
+|------|------|
 | 容器化 | Docker + docker-compose |
+| 反向代理 | Nginx（Docker）或 Rust 嵌入式服务器 |

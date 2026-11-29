@@ -19,9 +19,11 @@ docker compose up -d
 
 | 服务 | 端口 | 描述 |
 |------|------|------|
-| `rustdesk-console` | 3000（内部） | 后端 API 服务器 |
-| `rustdesk-console-web` | 21114 | 前端 Web 界面 |
+| `rustdesk-console` | 3000（内部） | 后端 API 服务器（NestJS） |
+| `rustdesk-console-web` | 21114 | 前端 Web 界面（Nginx + React） |
 | `updater` | — | 系统更新服务 |
+
+`rustdesk-console-web` 服务使用 Nginx 提供构建好的 React 前端，并将 `/api/*` 请求反向代理到后端。Nginx 配置包含针对 Web 客户端 `/api/web-client/socket` 的特殊 WebSocket 升级处理。
 
 ### 包含中继服务器
 
@@ -85,6 +87,15 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
+    }
+
+    location = /api/web-client/socket {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 8h;
+        proxy_buffering off;
     }
 }
 ```
