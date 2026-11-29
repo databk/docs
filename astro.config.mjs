@@ -32,6 +32,9 @@ export default defineConfig({
           href: 'https://discord.gg/vrQSJfqpwD',
         },
       ],
+      editLink: {
+        baseUrl: 'https://github.com/databk/docs/edit/main/',
+      },
       sidebar: [
         {
           label: 'Getting Started',
