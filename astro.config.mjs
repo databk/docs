@@ -7,9 +7,9 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'RustDesk Console',
-      defaultLocale: 'en',
+      defaultLocale: 'root',
       locales: {
-        en: {
+        root: {
           label: 'English',
           lang: 'en',
         },
