@@ -1,0 +1,152 @@
+---
+title: Docker Deployment
+description: Deploy RustDesk Console with Docker and Docker Compose.
+---
+
+Docker is the recommended deployment method for RustDesk Console, providing isolation, easy updates, and consistent environments.
+
+## Quick Start
+
+```bash
+git clone https://github.com/rustdesk/rustdesk-console.git
+cd rustdesk-console
+docker compose up -d
+```
+
+## Services
+
+The default `docker-compose.yml` defines these services:
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `rustdesk-console` | 3000 (internal) | Backend API server |
+| `rustdesk-console-web` | 21114 | Frontend web interface |
+| `updater` | — | System update service |
+
+### With Relay Servers
+
+To include RustDesk relay servers:
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+This adds:
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `hbbs` | 21115, 21116 | ID server |
+| `hbbr` | 21117 | Relay server |
+
+## Environment Configuration
+
+Create a `.env` file in the project root:
+
+```env
+JWT_SECRET=your-secure-jwt-secret
+ADMIN_PASSWORD=your-secure-password
+DB_TYPE=sqlite
+DATA_DIR=/app/data
+LOG_LEVEL=log
+TRUSTED_PROXY=nginx
+```
+
+## Production Deployment
+
+### Reverse Proxy (Nginx)
+
+For production, place the Console behind a reverse proxy:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name console.example.com;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:21114;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /api {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /ws {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+```
+
+Set `TRUSTED_PROXY=nginx` in your `.env` file for correct client IP detection.
+
+### Data Persistence
+
+Mount a volume for data persistence:
+
+```yaml
+services:
+  rustdesk-console:
+    volumes:
+      - console-data:/app/data
+volumes:
+  console-data:
+```
+
+### MySQL Backend
+
+For production with higher load, use MySQL instead of SQLite:
+
+```yaml
+services:
+  rustdesk-console:
+    environment:
+      - DB_TYPE=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_USERNAME=console
+      - DB_PASSWORD=secure-password
+      - DB_DATABASE=rustdesk_console
+  mysql:
+    image: mysql:8
+    environment:
+      - MYSQL_ROOT_PASSWORD=root-password
+      - MYSQL_DATABASE=rustdesk_console
+      - MYSQL_USER=console
+      - MYSQL_PASSWORD=secure-password
+    volumes:
+      - mysql-data:/var/lib/mysql
+volumes:
+  mysql-data:
+```
+
+## Health Checks
+
+```bash
+# Backend health
+curl http://localhost:3000/api/health
+
+# Frontend
+curl http://localhost:21114
+```
+
+## Updating
+
+```bash
+git pull
+docker compose pull
+docker compose up -d
+```
+
+The Console's built-in update system can also apply updates without restarting containers.

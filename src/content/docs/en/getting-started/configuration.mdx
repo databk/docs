@@ -1,0 +1,73 @@
+---
+title: Configuration
+description: Configure RustDesk Console with environment variables and settings.
+---
+
+RustDesk Console is configured primarily through environment variables. All configuration is managed via a `.env` file in the project root.
+
+## Core Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `JWT_SECRET` | — | **Required for production.** Secret key for JWT token signing |
+| `ADMIN_PASSWORD` | — | Initial administrator password |
+| `DB_TYPE` | `sqlite` | Database type: `sqlite`, `mysql`, or `mariadb` |
+| `DATA_DIR` | `./data` | Directory for database files and build artifacts |
+| `LOG_LEVEL` | `log` | Logging verbosity: `verbose`, `debug`, `log`, `warn`, `error`, `fatal` |
+
+## Database Configuration
+
+### SQLite (Default)
+
+No additional configuration needed. The database file is stored in `DATA_DIR`.
+
+### MySQL / MariaDB
+
+```env
+DB_TYPE=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=your-password
+DB_DATABASE=rustdesk_console
+```
+
+## Network Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TRUSTED_PROXY` | — | Trusted reverse proxy IP for correct client IP detection |
+| `PORT` | `3000` | Backend API server port |
+
+## Docker Compose Profiles
+
+| Profile | Services | Description |
+|---------|----------|-------------|
+| `server` | `hbbs`, `hbbr` | Enables RustDesk relay servers alongside Console |
+
+```bash
+COMPOSE_PROFILES=server docker compose up -d
+```
+
+## System Update Configuration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SYSTEM_UPDATE_INSTALL_PATH` | `/opt/rustdesk-console` | Installation path for updates |
+| `SYSTEM_UPDATE_SOCKET_PATH` | `/tmp/rustdesk-console-updater.sock` | Unix socket for update communication |
+| `SYSTEM_UPDATE_MAINTENANCE_FILE` | `/tmp/rustdesk-console-maintenance` | Maintenance mode flag file |
+
+## Rate Limiting
+
+The default rate limit is 100 requests per 60 seconds per IP. This is enforced by the `DeviceThrottlerGuard` and can be adjusted in the module configuration.
+
+## Logging
+
+Log levels from most to least verbose:
+
+1. `verbose` — All logs including SQL queries
+2. `debug` — Debug-level information
+3. `log` — General operational logs (default)
+4. `warn` — Warning messages only
+5. `error` — Error messages only
+6. `fatal` — Fatal errors only

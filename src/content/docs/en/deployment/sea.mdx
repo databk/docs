@@ -1,0 +1,97 @@
+---
+title: Single Executable Application
+description: Package RustDesk Console as a single self-contained binary using SEA.
+---
+
+RustDesk Console can be packaged as a Single Executable Application (SEA), a Node.js feature that bundles the application and its dependencies into a single binary file.
+
+## Building the SEA
+
+```bash
+# Install dependencies
+pnpm install
+
+# Build the NestJS application
+pnpm build
+
+# Package as single executable
+pnpm build:sea
+```
+
+The resulting binary is created in the `dist/` directory.
+
+## How It Works
+
+The SEA build process:
+
+1. **esbuild** bundles all TypeScript/JavaScript into a single file
+2. **postject** injects the bundle into a Node.js binary
+3. The resulting binary contains everything needed to run the application
+
+This eliminates the need for:
+- Node.js runtime installation
+- `node_modules` directory
+- Separate configuration files (embedded in the binary)
+
+## Running the SEA Binary
+
+```bash
+# Normal start
+./rustdesk-console
+
+# Run database migrations
+./rustdesk-console --migrate
+
+# Self-test mode
+./rustdesk-console --self-test
+
+# Updater mode
+./rustdesk-console --updater
+```
+
+## Configuration
+
+The SEA binary reads configuration from:
+
+1. **Environment variables** — Same as the standard deployment
+2. **`.env` file** — In the same directory as the binary
+3. **Command-line arguments** — For special modes
+
+## Advantages
+
+| Advantage | Description |
+|-----------|-------------|
+| **Simplicity** | Single file deployment — no runtime dependencies |
+| **Portability** | Copy the binary to any compatible Linux system |
+| **Security** | No `node_modules` to tamper with |
+| **Performance** | Faster startup — no module resolution overhead |
+
+## Limitations
+
+- **Platform-specific** — Must be built for each target architecture
+- **Size** — The binary includes the Node.js runtime (~80MB+)
+- **Updates** — Updating requires replacing the entire binary
+- **Debugging** — Stack traces reference bundled code, not source files
+
+## Supported Architectures
+
+| Architecture | Status |
+|--------------|--------|
+| `x86_64` (Linux) | Supported |
+| `aarch64` (Linux) | Supported |
+| `armv7l` (Linux) | Supported |
+| `mipsel` (Linux) | Experimental |
+
+## Docker + SEA
+
+The SEA binary can also be used inside a minimal Docker container:
+
+```dockerfile
+FROM debian:bookworm-slim
+COPY rustdesk-console /usr/local/bin/
+RUN chmod +x /usr/local/bin/rustdesk-console
+EXPOSE 3000
+CMD ["rustdesk-console"]
+```
+
+This results in a much smaller container image compared to the standard Node.js-based image.

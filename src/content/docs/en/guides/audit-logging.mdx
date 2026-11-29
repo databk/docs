@@ -1,0 +1,82 @@
+---
+title: Audit Logging
+description: Track connection logs, file transfers, security alerts, and console operations.
+---
+
+The Audit module provides comprehensive logging of all security-relevant events in RustDesk Console.
+
+## Log Categories
+
+### Connection Logs
+
+Records all remote desktop connection events:
+
+| Field | Description |
+|-------|-------------|
+| `timestamp` | When the connection event occurred |
+| `user_id` | User who initiated the connection |
+| `device_id` | Target device ID |
+| `action` | `connect`, `disconnect`, `failed` |
+| `duration` | Connection duration (for completed sessions) |
+| `ip_address` | Source IP address |
+| `connection_type` | `direct` or `relay` |
+
+### File Transfer Logs
+
+Records all file transfer operations:
+
+| Field | Description |
+|-------|-------------|
+| `timestamp` | When the transfer occurred |
+| `user_id` | User who performed the transfer |
+| `device_id` | Target device ID |
+| `direction` | `upload` or `download` |
+| `file_name` | Name of the transferred file |
+| `file_size` | Size of the transferred file |
+
+### Security Alerts
+
+Records security-relevant events:
+
+| Alert Type | Description |
+|------------|-------------|
+| `login_failed` | Failed login attempts |
+| `2fa_failed` | Failed 2FA verification |
+| `permission_denied` | Unauthorized access attempts |
+| `rate_limit_exceeded` | Rate limit violations |
+| `suspicious_activity` | Detected suspicious patterns |
+
+### Console Operation Logs
+
+Records all administrative actions performed through the web interface, captured by the `ConsoleAuditInterceptor`:
+
+| Field | Description |
+|-------|-------------|
+| `timestamp` | When the operation occurred |
+| `user_id` | Admin who performed the action |
+| `action` | `create`, `update`, `delete` |
+| `resource_type` | Type of resource affected |
+| `resource_id` | ID of the affected resource |
+| `changes` | JSON diff of changes made |
+
+## Viewing Audit Logs
+
+1. Navigate to **Audit Logs** in the sidebar
+2. Filter by category, date range, user, or device
+3. Export logs as CSV for external analysis
+
+## Log Retention
+
+Log retention is configurable via the settings module. By default, logs are retained indefinitely. For high-volume deployments, consider:
+
+- Setting a retention period (e.g., 90 days)
+- Archiving old logs to external storage
+- Using MySQL/MariaDB for better query performance on large log datasets
+
+## Database Considerations
+
+Audit logs can grow significantly in active deployments. The audit module supports:
+
+- Automatic table partitioning by date (MySQL/MariaDB)
+- Index optimization for common query patterns
+- Configurable log levels to reduce storage overhead

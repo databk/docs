@@ -1,0 +1,44 @@
+---
+title: RustDesk Console
+description: The open-source, self-hosted management platform for RustDesk.
+template: splash
+hero:
+  tagline: The open-source, self-hosted management platform for RustDesk.
+  actions:
+    - text: Get Started
+      link: /getting-started/installation/
+      icon: right-arrow
+      variant: primary
+    - text: View on GitHub
+      link: https://github.com/rustdesk/rustdesk-console
+      icon: external
+---
+
+## What is RustDesk Console?
+
+RustDesk Console is an enterprise-grade management platform for the RustDesk remote desktop ecosystem. It serves as an open-source, self-hosted alternative to RustDesk Server Pro, providing comprehensive device management, authentication, access control, and monitoring capabilities.
+
+## Key Features
+
+- **Device Management** — Register, monitor, and organize devices with heartbeat tracking and grouping
+- **Authentication & Security** — JWT login, TOTP 2FA, Passkey, LDAP, and OIDC SSO support
+- **Role-Based Access Control** — Fine-grained permission management with audit logging
+- **Address Book** — Personal and shared address books with tag-based organization
+- **Strategy Configuration** — Device, user, and group-level policy assignment with priority resolution
+- **Audit Logging** — Connection logs, file transfer logs, security alerts, and console operation tracking
+- **Dashboard** — Statistics overview, trend analysis, and real-time monitoring
+- **Server Management** — hbbs/hbbr server management with hub-and-spoke topology support
+- **System Updates** — Coordinated backend/frontend update mechanism with backup and rollback
+- **Multi-Database Support** — SQLite (default), MySQL, and MariaDB
+
+## Tech Stack
+
+| Category | Technology |
+|----------|-----------|
+| Backend Framework | NestJS 11 |
+| Language | TypeScript (ES2023) |
+| ORM | TypeORM 0.3 |
+| Database | SQLite / MySQL / MariaDB |
+| Runtime | Node.js >= 20.0.0 |
+| Packaging | SEA (Single Executable Application) |
+| Containerization | Docker + docker-compose |

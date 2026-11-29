@@ -1,0 +1,44 @@
+---
+title: RustDesk Console
+description: RustDesk 的开源自托管管理平台。
+template: splash
+hero:
+  tagline: RustDesk 的开源自托管管理平台。
+  actions:
+    - text: 快速开始
+      link: /zh-cn/getting-started/installation/
+      icon: right-arrow
+      variant: primary
+    - text: 在 GitHub 上查看
+      link: https://github.com/rustdesk/rustdesk-console
+      icon: external
+---
+
+## 什么是 RustDesk Console？
+
+RustDesk Console 是 RustDesk 远程桌面生态系统的企业级管理平台。它作为 RustDesk Server Pro 的开源自托管替代方案，提供全面的设备管理、认证、访问控制和监控能力。
+
+## 核心功能
+
+- **设备管理** — 设备注册、监控、心跳跟踪和分组
+- **认证与安全** — JWT 登录、TOTP 双因素认证、Passkey、LDAP 和 OIDC 单点登录
+- **角色权限控制** — 细粒度权限管理和审计日志
+- **地址簿** — 个人和共享地址簿，支持标签组织
+- **策略配置** — 设备、用户和组级策略分配与优先级解析
+- **审计日志** — 连接日志、文件传输日志、安全告警和控制台操作追踪
+- **仪表盘** — 统计概览、趋势分析和实时监控
+- **服务器管理** — hbbs/hbbr 服务器管理，支持 hub-and-spoke 拓扑
+- **系统更新** — 协调后端/前端更新机制，支持备份和回滚
+- **多数据库支持** — SQLite（默认）、MySQL 和 MariaDB
+
+## 技术栈
+
+| 类别 | 技术 |
+|------|------|
+| 后端框架 | NestJS 11 |
+| 语言 | TypeScript (ES2023) |
+| ORM | TypeORM 0.3 |
+| 数据库 | SQLite / MySQL / MariaDB |
+| 运行时 | Node.js >= 20.0.0 |
+| 打包 | SEA（单文件可执行应用） |
+| 容器化 | Docker + docker-compose |

@@ -1,0 +1,72 @@
+---
+title: Role-Based Access Control
+description: Manage roles, permissions, and access control in RustDesk Console.
+---
+
+RustDesk Console implements a comprehensive Role-Based Access Control (RBAC) system for fine-grained permission management.
+
+## Overview
+
+The RBAC system controls access to:
+
+- API endpoints (request-level permissions)
+- Devices and device groups
+- Address book entries
+- Strategy configurations
+- Audit logs
+- System settings
+
+## Roles
+
+Roles are collections of permissions that can be assigned to users. Each role defines what actions a user can perform.
+
+### Default Roles
+
+| Role | Description |
+|------|-------------|
+| `admin` | Full access to all features and settings |
+| `operator` | Device management, address book, and monitoring access |
+| `viewer` | Read-only access to dashboard and logs |
+
+### Creating Custom Roles
+
+1. Navigate to **Settings → Roles**
+2. Click **Create Role**
+3. Define the role name and description
+4. Select permissions from the available list
+5. Assign the role to users
+
+## Permissions
+
+Permissions are scoped to specific resources and actions:
+
+| Resource | Actions |
+|----------|---------|
+| `device` | `view`, `manage`, `delete` |
+| `address-book` | `view`, `manage`, `delete` |
+| `strategy` | `view`, `manage`, `assign` |
+| `audit-log` | `view`, `export` |
+| `user` | `view`, `manage`, `delete` |
+| `settings` | `view`, `manage` |
+| `server` | `view`, `manage` |
+
+## Permission Scope
+
+Permissions can be applied at different scopes:
+
+- **Global** — Applies to all resources of the type
+- **Group** — Applies to resources within a specific group
+- **Resource** — Applies to a specific resource instance
+
+The RBAC guard resolves permissions in order: resource-level → group-level → global-level, with the most specific scope taking precedence.
+
+## Audit Integration
+
+All permission-gated actions are automatically logged by the `ConsoleAuditInterceptor`, creating an audit trail of who accessed what and when. See [Audit Logging](/guides/audit-logging/) for details.
+
+## Best Practices
+
+- Follow the principle of least privilege — assign only the permissions needed
+- Use group-level scoping for department-specific access
+- Regularly review role assignments via the audit log
+- Create separate roles for different operational functions rather than overloading a single role
