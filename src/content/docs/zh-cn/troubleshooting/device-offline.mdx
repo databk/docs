@@ -1,0 +1,83 @@
+---
+title: 设备显示离线
+description: 排查设备在线状态问题
+---
+
+## 设备在线状态原理
+
+设备通过心跳机制维持在线状态：
+- 设备每 15 秒发送一次心跳到 Console
+- 60 秒内收到心跳 → 显示"在线"
+- 超过 60 秒未收到 → 显示"离线"
+
+## 排查步骤
+
+### 1. 确认设备上 RustDesk 客户端正在运行
+
+- Windows：检查系统托盘是否有 RustDesk 图标
+- Linux：检查进程 `ps aux | grep rustdesk`
+- macOS：检查菜单栏是否有 RustDesk 图标
+
+### 2. 确认设备能连接到 hbbs
+
+- 在 RustDesk 客户端设置中检查 ID 服务器地址是否正确
+- 确认设备网络能访问 hbbs 的端口（21115/21116）
+
+### 3. 确认 hbbs 服务正常运行
+
+```bash
+# Docker
+docker compose logs hbbs
+
+# 检查 hbbs 端口
+netstat -tlnp | grep 21115
+```
+
+### 4. HTTPS 反向代理问题
+
+**这是最常见的离线原因**（参考 [Issue #482](https://github.com/databk/rustdesk-console/issues/482)）。
+
+当 21114 端口加了 HTTPS 代理后，设备可能全部显示离线。原因：
+
+- hbbs 的 WebSocket 连接（端口 21118/21119）没有在 Nginx 中正确代理
+- RustDesk 客户端连接 hbbs 的方式被 HTTPS 代理干扰
+
+**解决方案**：
+
+方案 A：让 RustDesk 客户端直接连接 hbbs，不经过反向代理
+- hbbs 使用单独的端口，不通过 Nginx
+- 客户端配置中 ID 服务器直接填 hbbs 地址
+
+方案 B：在 Nginx 中正确代理 hbbs 的所有端口
+- 包括 21115（TCP）、21116（TCP+UDP）、21118（TCP）、21119（TCP）
+
+### 5. 检查 Console 后端日志
+
+```bash
+# Docker
+docker compose logs -f rustdesk-console | grep -i heartbeat
+
+# Linux
+journalctl -u rustdesk-console -f | grep -i heartbeat
+```
+
+如果看到心跳日志，说明心跳数据有到达后端，可能是处理问题。
+如果完全没有心跳日志，说明设备没有成功连接到 Console。
+
+### 6. 检查数据库写入
+
+如果心跳日志正常但设备仍然显示离线，可能是数据库写入问题：
+
+- SQLite：检查数据库文件是否有写入权限
+- MySQL：检查数据库连接是否正常
+
+参考 [Issue #507](https://github.com/databk/rustdesk-console/issues/507) — SQLite 事务冻结导致心跳数据无法写入。
+
+### 7. 设备克隆导致心跳混乱
+
+如果多台克隆设备有相同 UUID，它们的心跳会互相覆盖。启用 `DEVICE_CLONE_ISOLATION=true` 解决。详见[设备克隆隔离](/zh-cn/admin-guide/device-clone-isolation/)。
+
+## 下一步
+
+- [设备管理 →](/zh-cn/user-guide/devices/) — 设备管理功能
+- [常见问题 →](/zh-cn/troubleshooting/faq/) — 其他常见问题

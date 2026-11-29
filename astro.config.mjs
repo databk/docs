@@ -43,146 +43,259 @@ export default defineConfig({
           },
           items: [
             {
-              label: 'Installation',
+              label: 'What is RustDesk Console?',
               translations: {
-                'zh-cn': '安装',
+                'zh-cn': '什么是 RustDesk Console？',
               },
-              link: '/getting-started/installation/',
+              link: '/getting-started/introduction/',
             },
             {
-              label: 'Quick Start',
+              label: 'Choose Deployment Method',
               translations: {
-                'zh-cn': '快速开始',
+                'zh-cn': '选择部署方式',
               },
-              link: '/getting-started/quick-start/',
+              link: '/getting-started/choose-deployment/',
             },
             {
-              label: 'Configuration',
+              label: 'Docker Deployment',
               translations: {
-                'zh-cn': '配置',
+                'zh-cn': 'Docker 部署',
               },
-              link: '/getting-started/configuration/',
+              link: '/getting-started/docker/',
+            },
+            {
+              label: 'Linux Deployment',
+              translations: {
+                'zh-cn': 'Linux 部署',
+              },
+              link: '/getting-started/linux/',
+            },
+            {
+              label: 'OpenWrt Deployment',
+              translations: {
+                'zh-cn': 'OpenWrt 部署',
+              },
+              link: '/getting-started/openwrt/',
+            },
+            {
+              label: 'Single Executable (SEA)',
+              translations: {
+                'zh-cn': '单文件打包（SEA）',
+              },
+              link: '/getting-started/sea/',
+            },
+            {
+              label: 'Reverse Proxy & HTTPS',
+              translations: {
+                'zh-cn': '反向代理与 HTTPS',
+              },
+              link: '/getting-started/reverse-proxy/',
+            },
+            {
+              label: 'First Login & Setup',
+              translations: {
+                'zh-cn': '首次登录与配置',
+              },
+              link: '/getting-started/first-setup/',
             },
           ],
         },
         {
-          label: 'Guides',
+          label: 'User Guide',
           translations: {
-            'zh-cn': '指南',
+            'zh-cn': '使用指南',
           },
           items: [
             {
-              label: 'Authentication',
+              label: 'Dashboard',
               translations: {
-                'zh-cn': '认证',
+                'zh-cn': '仪表盘',
               },
-              link: '/guides/authentication/',
-            },
-            {
-              label: 'Role-Based Access Control',
-              translations: {
-                'zh-cn': '角色权限控制',
-              },
-              link: '/guides/rbac/',
+              link: '/user-guide/dashboard/',
             },
             {
               label: 'Address Book',
               translations: {
                 'zh-cn': '地址簿',
               },
-              link: '/guides/address-book/',
+              link: '/user-guide/address-book/',
             },
             {
-              label: 'Strategy',
+              label: 'Device Management',
+              translations: {
+                'zh-cn': '设备管理',
+              },
+              link: '/user-guide/devices/',
+            },
+            {
+              label: 'Web Client',
+              translations: {
+                'zh-cn': 'Web Client',
+              },
+              link: '/user-guide/web-client/',
+            },
+            {
+              label: 'Strategy Configuration',
               translations: {
                 'zh-cn': '策略配置',
               },
-              link: '/guides/strategy/',
+              link: '/user-guide/strategy/',
             },
             {
-              label: 'Audit Logging',
+              label: 'Personal Center',
+              translations: {
+                'zh-cn': '个人中心',
+              },
+              link: '/user-guide/personal-center/',
+            },
+          ],
+        },
+        {
+          label: 'Admin Guide',
+          translations: {
+            'zh-cn': '管理指南',
+          },
+          items: [
+            {
+              label: 'User Management',
+              translations: {
+                'zh-cn': '用户管理',
+              },
+              link: '/admin-guide/users/',
+            },
+            {
+              label: 'Roles & Permissions',
+              translations: {
+                'zh-cn': '角色与权限',
+              },
+              link: '/admin-guide/rbac/',
+            },
+            {
+              label: 'Groups',
+              translations: {
+                'zh-cn': '用户组与设备组',
+              },
+              link: '/admin-guide/groups/',
+            },
+            {
+              label: 'Authentication',
+              translations: {
+                'zh-cn': '认证配置',
+              },
+              link: '/admin-guide/authentication/',
+            },
+            {
+              label: 'Audit Logs',
               translations: {
                 'zh-cn': '审计日志',
               },
-              link: '/guides/audit-logging/',
+              link: '/admin-guide/audit-logs/',
             },
             {
               label: 'Server Management',
               translations: {
                 'zh-cn': '服务器管理',
               },
-              link: '/guides/server-management/',
+              link: '/admin-guide/server-management/',
             },
             {
-              label: 'Database Migrations',
+              label: 'Custom Client Builder',
               translations: {
-                'zh-cn': '数据库迁移',
+                'zh-cn': '自定义客户端构建',
               },
-              link: '/guides/database-migrations/',
+              link: '/admin-guide/custom-client/',
+            },
+            {
+              label: 'System Settings',
+              translations: {
+                'zh-cn': '系统设置',
+              },
+              link: '/admin-guide/system-settings/',
             },
             {
               label: 'System Update',
               translations: {
                 'zh-cn': '系统更新',
               },
-              link: '/guides/system-update/',
+              link: '/admin-guide/system-update/',
             },
             {
-              label: 'Web Client',
+              label: 'Device Clone Isolation',
               translations: {
-                'zh-cn': 'Web 客户端',
+                'zh-cn': '设备克隆隔离',
               },
-              link: '/guides/web-client/',
-            },
-            {
-              label: 'Frontend Development',
-              translations: {
-                'zh-cn': '前端开发',
-              },
-              link: '/guides/frontend-development/',
+              link: '/admin-guide/device-clone-isolation/',
             },
           ],
         },
         {
-          label: 'Deployment',
+          label: 'Troubleshooting',
           translations: {
-            'zh-cn': '部署',
+            'zh-cn': '故障排除',
           },
           items: [
             {
-              label: 'Docker',
+              label: 'FAQ',
               translations: {
-                'zh-cn': 'Docker 部署',
+                'zh-cn': '常见问题',
               },
-              link: '/deployment/docker/',
+              link: '/troubleshooting/faq/',
             },
             {
-              label: 'Linux',
+              label: 'Web Client Issues',
               translations: {
-                'zh-cn': 'Linux 部署',
+                'zh-cn': 'Web Client 问题',
               },
-              link: '/deployment/linux/',
+              link: '/troubleshooting/web-client/',
             },
             {
-              label: 'OpenWrt',
+              label: 'Device Offline',
               translations: {
-                'zh-cn': 'OpenWrt 部署',
+                'zh-cn': '设备显示离线',
               },
-              link: '/deployment/openwrt/',
+              link: '/troubleshooting/device-offline/',
             },
             {
-              label: 'Single Executable',
+              label: 'HTTPS / Reverse Proxy',
               translations: {
-                'zh-cn': '单文件打包',
+                'zh-cn': 'HTTPS / 反向代理问题',
               },
-              link: '/deployment/sea/',
+              link: '/troubleshooting/reverse-proxy/',
+            },
+            {
+              label: 'Custom Client Build Failures',
+              translations: {
+                'zh-cn': '自定义客户端构建失败',
+              },
+              link: '/troubleshooting/custom-client/',
+            },
+            {
+              label: 'Database Issues',
+              translations: {
+                'zh-cn': '数据库问题',
+              },
+              link: '/troubleshooting/database/',
+            },
+            {
+              label: 'Updater Errors',
+              translations: {
+                'zh-cn': '更新器报错',
+              },
+              link: '/troubleshooting/updater/',
+            },
+            {
+              label: 'Recovery Tools',
+              translations: {
+                'zh-cn': '恢复工具',
+              },
+              link: '/troubleshooting/recovery/',
             },
           ],
         },
         {
           label: 'Reference',
           translations: {
-            'zh-cn': '参考',
+            'zh-cn': '技术参考',
           },
           items: [
             {
@@ -193,11 +306,39 @@ export default defineConfig({
               link: '/reference/architecture/',
             },
             {
-              label: 'API Overview',
+              label: 'API Reference',
               translations: {
-                'zh-cn': 'API 概览',
+                'zh-cn': 'API 参考',
               },
-              link: '/reference/api-overview/',
+              link: '/reference/api/',
+            },
+            {
+              label: 'Environment Variables',
+              translations: {
+                'zh-cn': '环境变量',
+              },
+              link: '/reference/env-vars/',
+            },
+            {
+              label: 'Database Migrations',
+              translations: {
+                'zh-cn': '数据库迁移',
+              },
+              link: '/reference/database-migrations/',
+            },
+            {
+              label: 'Frontend Development',
+              translations: {
+                'zh-cn': '前端开发',
+              },
+              link: '/reference/frontend-development/',
+            },
+            {
+              label: 'Deployment Topology',
+              translations: {
+                'zh-cn': '部署架构',
+              },
+              link: '/reference/deployment-topology/',
             },
           ],
         },

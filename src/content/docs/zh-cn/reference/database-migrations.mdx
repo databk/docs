@@ -1,0 +1,67 @@
+---
+title: 数据库迁移
+description: TypeORM 数据库迁移机制和操作指南
+---
+
+## 迁移机制
+
+RustDesk Console 使用 TypeORM 的迁移系统管理数据库 schema 变更：
+
+- 每次迁移有 `up`（执行）和 `down`（回滚）方法
+- 已执行的迁移记录在 `_migrations` 表中
+- 启动时自动执行未运行的迁移
+
+## 自动迁移
+
+默认情况下，Console 启动时会自动执行所有未运行的迁移。无需手动操作。
+
+## 手动迁移
+
+如果需要手动执行迁移（如排查问题）：
+
+```bash
+# Docker
+docker exec -it rustdesk-console-1 node dist/main.js --migrate
+
+# Linux
+cd /opt/rustdesk-console
+node dist/main.js --migrate
+```
+
+## 基线迁移
+
+如果是从旧版本升级，且数据库 schema 与当前版本不一致，可以使用基线迁移：
+
+1. 基线迁移会将当前数据库状态标记为某个版本的基线
+2. 后续迁移会从基线开始执行
+
+## Schema Diff 工具
+
+Console 提供 Schema Diff 工具，用于比较实际数据库 schema 与实体定义的差异：
+
+- 检测缺失的表、列、索引
+- 检测多余的表、列、索引
+- 生成修复 SQL
+
+## SQLite 写队列
+
+SQLite 使用单写入者模型，Console 通过写队列序列化写入操作以避免并发问题。
+
+:::warning
+SQLite 写队列在高并发场景下可能成为瓶颈。设备数量超过 50 台时建议迁移到 MySQL。
+:::
+
+## MySQL 方言处理
+
+MySQL 和 MariaDB 有不同的 SQL 方言，Console 在迁移中自动处理这些差异：
+
+- 字符串长度限制
+- 索引命名规则
+- 外键约束行为
+
+## 最佳实践
+
+1. **升级前备份** — 升级版本前务必备份数据库
+2. **不要手动修改 schema** — 所有 schema 变更必须通过迁移
+3. **检查迁移日志** — 升级后检查是否有迁移失败的记录
+4. **版本跳跃** — 跨多个版本升级时，确保所有中间迁移都能成功执行

@@ -1,11 +1,11 @@
 ---
 title: 架构概览
-description: RustDesk Console 的模块化架构和系统设计概览。
+description: RustDesk Console 的模块化架构和系统设计概览
 ---
 
-RustDesk Console 是一个全栈平台，由 NestJS 后端（`rustdesk-console`）和 React 前端（`rustdesk-console-web`）组成，协同提供全面的远程桌面管理。
+RustDesk Console 由 NestJS 后端和 React 前端组成，协同提供远程桌面管理能力。
 
-## 系统架构
+## 系统架构图
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -26,7 +26,7 @@ RustDesk Console 是一个全栈平台，由 NestJS 后端（`rustdesk-console`�
 │  │  页面   │  │  功能   │  │  客户端 │  │  页面   │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
-│  React 19 + UmiJS Max + Ant Design 6 + 6语言国际化       │
+│  React 19 + UmiJS Max + Ant Design 6                    │
 └──────────────────────┬───────────────────────────────────┘
                        │ REST API + WebSocket + WebRTC
 ┌──────────────────────▼───────────────────────────────────┐
@@ -39,28 +39,20 @@ RustDesk Console 是一个全栈平台，由 NestJS 后端（`rustdesk-console`�
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │ 认证    │  │ RBAC    │  │ 用户    │  │ 设备组  │    │
-│  │ 模块    │  │ 模块    │  │ 模块    │  │ 模块    │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │ 地址簿  │  │ 策略    │  │ 审计    │  │ 仪表盘  │    │
-│  │ 模块    │  │ 模块    │  │ 模块    │  │ 模块    │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │ 设置    │  │ 邮件    │  │ LDAP    │  │ OIDC    │    │
-│  │ 模块    │  │ 模块    │  │ 模块    │  │ 模块    │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
 │                                                          │
 │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │
 │  │ 系统信息│  │ 服务器  │  │ 系统    │  │ Web     │    │
-│  │ 模块    │  │ 管理    │  │ 更新    │  │ 客户端  │    │
+│  │         │  │ 管理    │  │ 更新    │  │ 客户端  │    │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘    │
-│                                                          │
-│  ┌─────────┐  ┌─────────┐                               │
-│  │ 自定义  │  │ 更新    │                               │
-│  │ 客户端  │  │ 检查    │                               │
-│  └─────────┘  └─────────┘                               │
 │                                                          │
 │  ┌──────────────────────────────────────────────────┐   │
 │  │              数据库层 (TypeORM)                    │   │
@@ -76,134 +68,80 @@ RustDesk Console 是一个全栈平台，由 NestJS 后端（`rustdesk-console`�
     └─────────────┘         └─────────────┘
 ```
 
-## 模块概览
+## 后端模块
 
 | 模块 | 职责 |
 |------|------|
-| **auth** | JWT 登录、密码重置、2FA (TOTP)、Passkey、OIDC SSO、LDAP |
-| **rbac** | 基于角色的访问控制、权限作用域、审计拦截器 |
-| **user** | 用户 CRUD 操作 |
-| **user-group** | 用户组管理 |
-| **device-group** | 设备组管理 |
-| **heartbeat** | 设备心跳上报和状态追踪 |
-| **address-book** | 个人/共享地址簿、标签、Peer 管理 |
-| **strategy** | 策略分配和优先级解析 |
-| **audit** | 连接日志、文件传输日志、安全告警 |
-| **dashboard** | 统计、趋势、实时监控 |
-| **settings** | 全局配置管理 |
-| **email** | 邮件发送（Handlebars 模板） |
-| **ldap** | LDAP 认证集成 |
-| **oidc** | OIDC 单点登录 |
-| **sysinfo** | 服务器系统信息采集 |
-| **server-management** | hbbs/hbbr 管理、hub-and-spoke 拓扑 |
-| **system-update** | 协调更新（备份和回滚） |
-| **update-check** | 版本检查和通知 |
-| **custom-client** | 自定义客户端构建管理 |
-| **web-client** | Web 客户端集成 |
+| auth | JWT 登录、密码重置、2FA、Passkey、OIDC、LDAP |
+| rbac | 角色权限控制、权限作用域、审计拦截器 |
+| user | 用户 CRUD |
+| user-group | 用户组管理 |
+| device-group | 设备组管理 |
+| heartbeat | 设备心跳和状态追踪 |
+| address-book | 个人/共享地址簿、标签 |
+| strategy | 策略分配和优先级解析 |
+| audit | 连接日志、文件传输日志、安全告警 |
+| dashboard | 统计、趋势、实时监控 |
+| settings | 全局配置管理 |
+| email | 邮件发送 |
+| ldap | LDAP 认证集成 |
+| oidc | OIDC 单点登录 |
+| sysinfo | 系统信息采集 |
+| server-management | hbbs/hbbr 管理 |
+| system-update | 协调更新（备份和回滚） |
+| custom-client | 自定义客户端构建 |
+| web-client | Web Client 网关 |
 
-## 全局 Guard 链
+## 请求处理链
 
-所有 API 请求经过 Guard 链：
+所有 API 请求经过以下处理链：
 
 ```
-请求 → DeviceThrottlerGuard → JwtAuthGuard → RbacGuard → Controller
+请求 → 限流 → JWT 认证 → RBAC 权限检查 → 控制器 → 审计拦截器
 ```
 
-1. **DeviceThrottlerGuard** — 限流（每 IP 60秒100请求）
-2. **JwtAuthGuard** — JWT 认证
-3. **RbacGuard** — 权限和角色授权
-
-## 更新器子系统
-
-更新器是一个独立子系统，有自己的入口点，作为工作线程进程运行：
-
-| 组件 | 角色 |
-|------|------|
-| **计划器** | 确定更新顺序 |
-| **工作线程** | 在独立线程中执行更新 |
-| **备份管理器** | 创建和管理备份 |
-| **维护控制器** | 管理维护模式 |
-| **安装管理器** | 追踪已安装版本 |
-
-## 数据库层
-
-数据库层提供：
-
-- **多数据库支持** — SQLite、MySQL、MariaDB
-- **迁移系统** — 版本控制的 schema 变更
-- **SQLite 写队列** — 序列化写入以避免并发问题
-- **Schema 差异比较** — 比较实际 schema 与实体定义
-- **自定义 TypeORM 日志器** — 与 Console 的日志系统集成
-
-## 前端架构
-
-前端（`rustdesk-console-web`）基于 React 19 + UmiJS Max（Ant Design Pro 脚手架）构建。
-
-### 页面模块
+## 前端页面路由
 
 | 页面 | 路由 | 权限 |
 |------|------|------|
 | 仪表盘 | `/dashboard` | `dashboard.view` |
 | 设备 | `/devices` | `devices.view` |
-| Web 客户端 | `/web-client` | `web_client.connect` |
-| 个人地址簿 | `/address-book/personal` | 登录 |
-| 共享地址簿 | `/address-book/shared` | 登录 |
+| Web Client | `/web-client` | `web_client.connect` |
+| 个人地址簿 | `/address-book/personal` | 登录即可 |
+| 共享地址簿 | `/address-book/shared` | 登录即可 |
 | 用户组 | `/groups/user` | `user_groups.view` |
 | 设备组 | `/groups/device` | 管理员 |
 | 用户 | `/users` | `users.view` |
-| 角色与权限 | `/roles` | `roles.view` |
+| 角色 | `/roles` | `roles.view` |
 | 连接审计 | `/audits/conn` | `audit.view` |
 | 文件审计 | `/audits/file` | `audit.view` |
 | 告警审计 | `/audits/alarm` | `audit.view` |
 | 控制台审计 | `/audits/console` | `audit.view` |
 | 策略 | `/strategy` | `strategies.view` |
 | 自定义客户端 | `/custom-client` | 管理员 |
-| 通用设置 | `/settings/general` | 管理员 |
-| SMTP 设置 | `/settings/smtp` | 管理员 |
-| OIDC 提供商 | `/settings/oidc-providers` | 管理员 |
-| LDAP 设置 | `/settings/ldap` | 管理员 |
-| Web 客户端设置 | `/settings/web-client` | 管理员 |
-| 服务器管理 | `/settings/server-management` | 管理员 |
-| 用户中心 | `/user/center` | 登录 |
-| 登录 | `/user/login` | 无 |
+| 系统设置 | `/settings/*` | 管理员 |
 
-### 访问控制
-
-前端通过 UmiJS `access.ts` 实现 RBAC，将后端权限映射到路由级访问检查。当后端返回 403 时，触发 `auth:permissions-stale` 事件重新加载权限。返回 401 时，触发 `auth:session-expired` 清除令牌并跳转登录页。
-
-### API 交互方式
-
-| 交互类型 | 用途 |
-|----------|------|
-| REST API | 所有管理操作通过 `/api/*`，使用 Bearer 令牌 |
-| WebSocket | Web 客户端远程控制通过 `/api/web-client/socket` |
-| WebRTC | Web 客户端 P2P 连接通过 DataChannel |
-
-### Web 客户端功能
-
-Web 客户端（`src/features/web-client/`）是最复杂的前端模块，实现基于浏览器的远程桌面控制：
+## Web Client 子模块
 
 | 子模块 | 职责 |
 |--------|------|
-| **core/** | 会话管理、加密、传输、网关、WebRTC、凭证 |
-| **clipboard/** | 剪贴板同步（文本、图片、粘贴、远程同步） |
-| **files/** | 文件传输（下载、本地目录、传输管理） |
-| **input/** | 输入处理（键盘映射、触摸、虚拟键盘、快捷键） |
-| **media/** | 媒体处理（音频、VP9/AV1 解码、光标、质量监控） |
-| **protocol/** | Protobuf 协议定义（自动生成） |
-| **worker/** | Web Worker 会话隔离 |
+| core | 会话管理、加密、传输、WebRTC |
+| clipboard | 剪贴板同步 |
+| files | 文件传输 |
+| input | 输入处理（键盘、鼠标、触摸） |
+| media | 音视频编解码、光标渲染 |
+| protocol | Protobuf 协议 |
+| worker | Web Worker 会话隔离 |
 
-### 国际化
+## 国际化
 
-前端支持 6 种语言：英语、简体中文、日语、韩语、法语和德语。
+前端支持 6 种语言：英语、简体中文、葡萄牙语、俄语、法语、西班牙语。
 
-### API 代理层
+## API 代理层
 
-前端通过 API 代理提供服务，处理静态资源和 API 转发：
+| 模式 | 技术 | 用途 |
+|------|------|------|
+| Rust 嵌入式服务器 | Actix-Web | 单文件部署 |
+| Nginx | Nginx Alpine | Docker 部署 |
 
-| 代理模式 | 技术 | 用途 |
-|----------|------|------|
-| **Rust 嵌入式服务器** | Actix-Web | 单文件部署，嵌入静态资源 |
-| **Nginx** | Nginx Alpine | Docker 部署，独立静态资源 + API 代理 |
-
-两种模式都将 `/api/*` 请求转发到后端（`rustdesk-console`）的 3000 端口。
+两种模式都将 `/api/*` 请求转发到后端 3000 端口。

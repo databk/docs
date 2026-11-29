@@ -1,0 +1,149 @@
+---
+title: HTTPS / 反向代理问题
+description: 排查反向代理和 HTTPS 配置问题
+---
+
+## 常见问题速查
+
+| 问题 | 可能原因 | 解决方案 |
+|------|---------|---------|
+| 设备全部离线 | hbbs WebSocket 未代理 | 代理 hbbs 端口或让客户端直连 |
+| Web Client 连不上 | WebSocket 升级未配置 | 添加 Upgrade/Connection 头 |
+| Passkey 不可用 | 非 HTTPS 访问 | 配置有效 SSL 证书 |
+| OIDC 回调失败 | 回调 URL 配置错误 | 更新 OIDC 提供商的回调 URL |
+| 页面空白/JS 错误 | 混合内容（HTTP+HTTPS） | 确保所有资源走 HTTPS |
+
+## Nginx 完整配置检查清单
+
+### 必须配置的部分
+
+```nginx
+# 1. 前端 Web 界面
+location / {
+    proxy_pass http://127.0.0.1:21114;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 2. 后端 API
+location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 3. Web Client WebSocket（关键！）
+location /api/web-client/socket {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 86400;
+}
+
+# 4. HTTP 重定向到 HTTPS
+server {
+    listen 80;
+    server_name console.example.com;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+### 常见遗漏
+
+| 遗漏项 | 导致的问题 |
+|--------|-----------|
+| `X-Forwarded-Proto $scheme` | 后端不知道客户端用 HTTPS，可能导致认证问题 |
+| WebSocket 升级头 | Web Client 完全无法工作 |
+| `proxy_read_timeout 86400` | WebSocket 连接频繁断开 |
+| HTTP→HTTPS 重定向 | 用户通过 HTTP 访问时凭据明文传输 |
+
+## TRUSTED_PROXY 配置
+
+使用反向代理时，必须在 `.env` 中设置：
+
+```env
+TRUSTED_PROXY=127.0.0.1
+```
+
+不设置的话，后端会把所有请求的 IP 记录为代理服务器的 IP，而不是客户端真实 IP。这会影响：
+- 审计日志中的客户端 IP 记录
+- 速率限制的准确性
+- 安全告警的 IP 识别
+
+## SSL 证书问题
+
+### Let's Encrypt 证书自动续期
+
+```bash
+# 检查续期状态
+certbot renew --dry-run
+
+# 手动续期
+certbot renew
+```
+
+### 自签名证书问题
+
+- 浏览器会显示安全警告
+- Passkey/WebAuthn 无法工作
+- WebRTC 可能受限
+- 仅适合内部测试
+
+## hbbs/hbbr 与反向代理
+
+### 推荐方案：hbbs/hbbr 不走反代
+
+让 RustDesk 客户端直接连接 hbbs/hbbr，不走 Nginx 反代：
+
+- 客户端配置中 ID 服务器填 `hbbs.example.com`（直接解析到 hbbs 服务器）
+- Console Web 界面走 Nginx 反代（`console.example.com`）
+
+这样避免了 hbbs WebSocket 代理的复杂性。
+
+### 如果必须走反代
+
+需要代理 hbbs 的所有端口：
+
+```nginx
+# hbbs TCP 端口
+stream {
+    server {
+        listen 21115;
+        proxy_pass hbbs:21115;
+    }
+    server {
+        listen 21116;
+        proxy_pass hbbs:21116;
+    }
+    server {
+        listen 21118;
+        proxy_pass hbbs:21118;
+    }
+    server {
+        listen 21119;
+        proxy_pass hbbs:21119;
+    }
+}
+
+# hbbs UDP 端口
+stream {
+    server {
+        listen 21116 udp;
+        proxy_pass hbbs:21116;
+    }
+}
+```
+
+## 下一步
+
+- [反向代理与 HTTPS →](/zh-cn/getting-started/reverse-proxy/) — 完整配置指南
+- [Web Client 问题 →](/zh-cn/troubleshooting/web-client/) — Web Client 排查

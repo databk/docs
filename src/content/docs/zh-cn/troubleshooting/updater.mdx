@@ -1,0 +1,79 @@
+---
+title: 更新器报错
+description: 排查系统更新器的问题
+---
+
+## 更新器容器一直重启
+
+**现象**：`rustdesk-console-updater-1` 容器持续重启，日志显示错误。
+
+**常见错误**：
+
+### "Updater registration unavailable: verify the standard deployment and official release manifests"
+
+**原因**：更新器无法注册到 Console，通常是非标准部署环境导致的。
+
+**排查**：
+1. 确认使用的是官方 Docker 镜像（`databk/rustdesk-console:latest`）
+2. 确认版本清单服务可访问
+3. 如果是群晖 NAS 等特殊环境，可能存在兼容性问题（参考 [Issue #481](https://github.com/databk/rustdesk-console/issues/481)）
+
+**临时解决方案**：如果不需要自动更新功能，可以在 `docker-compose.yml` 中注释掉 updater 服务：
+
+```yaml
+# updater:
+#   image: databk/rustdesk-console:latest
+#   ...
+```
+
+### 更新器容器启动后立即退出
+
+**排查**：
+1. 查看完整日志：`docker compose logs updater`
+2. 确认 Socket 文件路径正确（`SYSTEM_UPDATE_SOCKET_PATH`）
+3. 确认 Console 后端正在运行
+
+## 更新失败
+
+### 更新过程中卡住
+
+**排查**：
+1. 查看更新任务状态：系统更新页面
+2. 查看后端日志中的更新相关记录
+3. 检查维护模式标志文件是否存在：`/tmp/rustdesk-console-maintenance`
+4. 如果卡在维护模式，手动清除标志文件并重启
+
+### 更新后容器一直重启
+
+**排查**：
+1. 查看容器日志：`docker compose logs rustdesk-console`
+2. 可能是新版本与现有数据不兼容
+3. 尝试回滚到之前的版本
+
+**手动回滚**：
+```bash
+# 1. 停止服务
+docker compose down
+
+# 2. 修改 docker-compose.yml 使用旧版本镜像
+# 将 image: databk/rustdesk-console:latest 改为 image: databk/rustdesk-console:1.10.0
+
+# 3. 恢复备份数据（如果有）
+cp /backup/data/* ./data/
+
+# 4. 重新启动
+docker compose up -d
+```
+
+## 更新器不工作但不需要更新
+
+如果你不打算使用自动更新功能，可以安全地禁用更新器：
+
+1. 在 `docker-compose.yml` 中注释掉或删除 updater 服务定义
+2. 重新运行 `docker compose up -d`
+3. Console 的其他功能不受影响
+
+## 下一步
+
+- [系统更新 →](/zh-cn/admin-guide/system-update/) — 更新功能说明
+- [恢复工具 →](/zh-cn/troubleshooting/recovery/) — 系统恢复方法

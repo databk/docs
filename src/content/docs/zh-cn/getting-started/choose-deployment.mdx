@@ -1,0 +1,70 @@
+---
+title: 选择部署方式
+description: 根据你的环境和需求选择最合适的部署方式
+---
+
+## 四种部署方式对比
+
+| 方式 | 适合谁 | 难度 | 灵活性 | 推荐度 |
+|------|--------|------|--------|--------|
+| **Docker** | 大多数用户 | 低 | 高 | ★★★★★ |
+| **Linux 原生** | 不用 Docker 的服务器 | 中 | 高 | ★★★★ |
+| **OpenWrt** | 路由器/嵌入式设备 | 高 | 中 | ★★★ |
+| **单文件打包（SEA）** | 需要单二进制文件的场景 | 中 | 低 | ★★★ |
+
+## 我该选哪个？
+
+### 选 Docker，如果...
+
+- 你有一台 Linux 服务器（VPS、云主机、NAS 等）
+- 你已经安装了 Docker，或者愿意安装
+- 你想要最简单的部署和更新体验
+- 你希望一键启动所有服务（包括 hbbs/hbbr）
+
+**→ [Docker 部署指南](/zh-cn/getting-started/docker/)**
+
+### 选 Linux 原生，如果...
+
+- 你的服务器没有 Docker 环境，也不想安装
+- 你想要更精细的控制（systemd 服务、日志轮转等）
+- 你在 ARM 设备上运行（树莓派等）
+
+**→ [Linux 部署指南](/zh-cn/getting-started/linux/)**
+
+### 选 OpenWrt，如果...
+
+- 你要在路由器上运行 Console
+- 你的设备资源有限（内存 < 512MB）
+- 你需要 LuCI 界面集成
+
+**→ [OpenWrt 部署指南](/zh-cn/getting-started/openwrt/)**
+
+### 选单文件打包（SEA），如果...
+
+- 你需要分发一个单独的可执行文件
+- 你不想依赖 Node.js 运行时
+- 你想制作最小化的 Docker 镜像
+
+**→ [单文件打包指南](/zh-cn/getting-started/sea/)**
+
+## 部署后还需要做什么？
+
+无论选择哪种方式，部署完成后你都需要：
+
+1. **配置反向代理和 HTTPS** — 生产环境必须，详见[反向代理与 HTTPS](/zh-cn/getting-started/reverse-proxy/)
+2. **首次登录并修改密码** — 详见[首次登录与配置](/zh-cn/getting-started/first-setup/)
+3. **配置 RustDesk 客户端连接** — 让设备注册到你的 Console
+4. **设置认证方式** — 根据需要配置 LDAP、OIDC 或 2FA
+
+## 关于 hbbs/hbbr
+
+RustDesk 的核心服务包括：
+
+- **hbbs**（ID 服务器）— 设备注册和连接寻址，端口 21115
+- **hbbr**（中继服务器）— 中继远程桌面数据流，端口 21117
+
+如果你还没有运行 hbbs/hbbr，Docker 部署方式可以一键启动它们。其他方式需要单独部署 RustDesk Server。
+
+:::tip
+如果你是第一次部署，强烈推荐 Docker 方式，它会自动处理好所有依赖关系。
+:::

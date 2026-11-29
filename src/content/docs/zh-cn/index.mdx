@@ -1,67 +1,64 @@
 ---
 title: RustDesk Console
-description: RustDesk 的开源自托管管理平台。
+description: RustDesk 的开源自托管管理平台
 template: splash
 hero:
-  tagline: RustDesk 的开源自托管管理平台。
+  tagline: 轻松管理你的 RustDesk 远程桌面设备
   actions:
     - text: 快速开始
-      link: /zh-cn/getting-started/installation/
+      link: /zh-cn/getting-started/introduction/
       icon: right-arrow
       variant: primary
     - text: 在 GitHub 上查看
-      link: https://github.com/rustdesk/rustdesk-console
+      link: https://github.com/databk/rustdesk-console
       icon: external
 ---
 
 ## 什么是 RustDesk Console？
 
-RustDesk Console 是 RustDesk 远程桌面生态系统的企业级管理平台。它作为 RustDesk Server Pro 的开源自托管替代方案，提供全面的设备管理、认证、访问控制和监控能力。
+RustDesk Console 是一个开源的远程桌面管理平台，帮助你集中管理所有 RustDesk 远程设备。
 
-## 核心功能
+如果你正在使用 RustDesk 进行远程桌面连接，Console 可以让你：
 
-- **设备管理** — 设备注册、监控、心跳跟踪和分组
-- **认证与安全** — JWT 登录、TOTP 双因素认证、Passkey、LDAP 和 OIDC 单点登录
-- **角色权限控制** — 细粒度权限管理和审计日志
-- **地址簿** — 个人和共享地址簿，支持标签组织
-- **策略配置** — 设备、用户和组级策略分配与优先级解析
-- **审计日志** — 连接日志、文件传输日志、安全告警和控制台操作追踪
-- **仪表盘** — 统计概览、趋势分析和实时监控
-- **服务器管理** — hbbs/hbbr 服务器管理，支持 hub-and-spoke 拓扑
-- **系统更新** — 协调后端/前端更新机制，支持备份和回滚
-- **Web 客户端** — 基于 WebSocket/WebRTC 的浏览器远程桌面访问，端到端加密
-- **自定义客户端构建** — 生成自定义 RustDesk 客户端构建
-- **多数据库支持** — SQLite（默认）、MySQL 和 MariaDB
+- **集中查看所有设备** — 一眼看到哪些设备在线、哪些离线
+- **管理联系人地址簿** — 把常用的远程设备整理到地址簿里，方便快速连接
+- **控制安全策略** — 设置谁可以远程连接、允许哪些操作（文件传输、剪贴板等）
+- **在浏览器里远程控制** — 不用安装客户端，打开网页就能远程操作
+- **查看操作记录** — 谁在什么时候连接了哪台设备，一目了然
 
-## 技术栈
+简单来说，RustDesk Console 就是 RustDesk 的"管理后台"。
 
-RustDesk Console 由两个项目协同工作：
+## 适合谁使用？
 
-### 后端 (`rustdesk-console`)
+- **IT 管理员** — 需要统一管理公司内部所有远程设备的安全和访问权限
+- **技术爱好者** — 自建远程桌面服务，想要一个方便的管理界面
+- **团队协作** — 多人共享地址簿，协同管理远程设备
 
-| 类别 | 技术 |
+## 核心功能一览
+
+| 功能 | 说明 |
 |------|------|
-| 框架 | NestJS 11 |
-| 语言 | TypeScript (ES2023) |
-| ORM | TypeORM 0.3 |
-| 数据库 | SQLite / MySQL / MariaDB |
-| 运行时 | Node.js >= 20.0.0 |
-| 打包 | SEA（单文件可执行应用） |
+| 设备管理 | 查看所有已注册设备的在线状态、系统信息，支持分组管理 |
+| 地址簿 | 个人和共享地址簿，用标签分类，快速找到目标设备 |
+| Web Client | 浏览器里直接远程控制，无需安装客户端 |
+| 策略配置 | 控制远程连接的安全规则（文件传输、剪贴板、音频等） |
+| 角色权限 | 精细控制每个用户能做什么、能看哪些设备 |
+| 审计日志 | 记录所有连接、文件传输和安全告警 |
+| 服务器管理 | 直接在 Console 里管理 hbbs/hbbr 服务器节点 |
+| 自定义客户端 | 生成带你自己品牌和配置的 RustDesk 客户端 |
+| 仪表盘 | 统计概览和趋势分析，实时掌握系统状态 |
 
-### 前端 (`rustdesk-console-web`)
+## 两个组件协同工作
 
-| 类别 | 技术 |
-|------|------|
-| 框架 | React 19 + UmiJS Max（Ant Design Pro 脚手架） |
-| UI 库 | Ant Design 6 + Pro Components |
-| 语言 | TypeScript |
-| Web 客户端 | WebSocket + WebRTC + Protobuf + libsodium 端到端加密 |
-| 嵌入式服务器 | Rust + Actix-Web（静态资源 + API 反向代理） |
-| 国际化 | 6 种语言（en、zh-CN、ja、ko、fr、de） |
+RustDesk Console 由两部分组成：
 
-### 部署
+- **后端**（`rustdesk-console`）— 处理数据存储、认证、API 接口
+- **前端**（`rustdesk-console-web`）— 提供网页管理界面和 Web Client
 
-| 类别 | 技术 |
-|------|------|
-| 容器化 | Docker + docker-compose |
-| 反向代理 | Nginx（Docker）或 Rust 嵌入式服务器 |
+部署时，两者一起运行，前端连接后端的 API 来展示数据和执行操作。
+
+## 下一步
+
+- [了解 RustDesk Console →](/zh-cn/getting-started/introduction/) — 更详细的功能介绍
+- [选择部署方式 →](/zh-cn/getting-started/choose-deployment/) — 根据你的环境选择安装方法
+- [Docker 部署 →](/zh-cn/getting-started/docker/) — 最快的上手方式

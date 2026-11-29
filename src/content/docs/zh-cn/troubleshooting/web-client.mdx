@@ -1,0 +1,95 @@
+---
+title: Web Client 问题
+description: 排查 Web Client 连接和功能问题
+---
+
+## Web Client 连接不上
+
+### 步骤 1: 确认 HTTPS
+
+Web Client 必须在 HTTPS 下工作。打开浏览器开发者工具（F12），检查是否有混合内容警告或安全错误。
+
+- 如果是 HTTP 访问 → 配置 HTTPS，详见[反向代理与 HTTPS](/zh-cn/getting-started/reverse-proxy/)
+- 如果有证书错误 → 使用有效的 SSL 证书（Let's Encrypt 推荐）
+
+### 步骤 2: 确认 Web Client 已启用
+
+管理员在 **系统设置 → Web Client** 中检查：
+- "启用 Web Client"开关是否打开
+- 允许的来源是否包含你的域名
+
+### 步骤 3: 确认 WebSocket 代理
+
+如果使用 Nginx 反向代理，必须配置 WebSocket 升级：
+
+```nginx
+location /api/web-client/socket {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 86400;
+}
+```
+
+缺少这个配置是 Web Client 连接失败的最常见原因。
+
+### 步骤 4: 确认服务器配置
+
+在 **系统设置 → Web Client** 中检查：
+- ID Server URL 格式为 `wss://`（不是 `ws://`）
+- Relay Server URL 格式为 `wss://`
+- 服务器公钥正确（base64 编码的 32 字节）
+
+### 步骤 5: 检查浏览器兼容性
+
+- Chrome/Edge 90+
+- Firefox 90+
+- Safari 15+
+- 需要 WebSocket 和 WebRTC 支持
+
+### 步骤 6: 查看浏览器控制台
+
+打开 F12 开发者工具 → Console 标签页，查看错误信息：
+- `WebSocket connection failed` → 代理配置问题
+- `Origin not allowed` → 允许来源配置问题
+- `ICE connection failed` → WebRTC/STUN/TURN 配置问题
+
+## Web Client 控制安卓设备报错
+
+**现象**：提示"被控端返回了不支持的协议消息"
+
+**原因**：安卓端 RustDesk 客户端协议版本与 Web Client 不兼容
+
+**解决**：更新安卓端 RustDesk 客户端到最新版本。参考 [Issue #468](https://github.com/databk/rustdesk-console/issues/468)。
+
+## Web Client 文件传输不可用
+
+**原因**：缺少 `web_client.file_transfer` 权限
+
+**解决**：管理员在角色权限中添加 `web_client.file_transfer` 权限给相关用户。
+
+## Web Client 画面卡顿
+
+**可能原因与解决**：
+
+| 原因 | 解决 |
+|------|------|
+| 网络带宽不足 | 降低画质模式 |
+| WebRTC P2P 连接失败 | 配置 STUN/TURN 服务器 |
+| 服务器负载过高 | 检查服务器 CPU 和内存使用率 |
+| 浏览器性能不足 | 关闭其他标签页，降低分辨率 |
+
+## Web Client 旧版加密警告
+
+**现象**：连接时显示安全警告提示旧版加密
+
+**原因**：远程设备的 RustDesk 客户端使用旧版密钥交换协议
+
+**解决**：更新远程设备的 RustDesk 客户端到最新版本
+
+## 下一步
+
+- [反向代理与 HTTPS →](/zh-cn/getting-started/reverse-proxy/) — 配置 HTTPS
+- [常见问题 →](/zh-cn/troubleshooting/faq/) — 其他常见问题
