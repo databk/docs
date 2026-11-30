@@ -73,4 +73,4 @@ Deployment is automatic via GitHub Actions on push to `main`. The site is deploy
 
 ## License
 
-AGPL-3.0
+CC BY 4.0
